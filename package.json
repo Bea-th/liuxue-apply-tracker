@@ -4,7 +4,8 @@
   "private": true,
   "description": "本地运行的留学申请进度追踪（数据存本地文件，不上线）",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test validation/regression.cjs validation/api.cjs"
   },
   "dependencies": {
     "express": "^4.19.2"

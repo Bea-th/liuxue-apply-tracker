@@ -1,0 +1,2971 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>留学申请进度追踪</title>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#ebedf1;
+  --panel:#ffffff;
+  --surface-2:#f6f7f9;
+  --inset:#f1f3f6;
+  --ink:#171a21;
+  --muted:#535a6b;
+  --soft:#8a91a0;
+  --line:#e3e6ec;
+  --line-2:#eef0f4;
+  --navy:#1e2a52;
+  --navy-2:#2f407c;
+  --shadow:0 1px 2px rgba(20,24,40,.05),0 6px 18px rgba(20,24,40,.06);
+  --shadow-lg:0 12px 40px rgba(20,24,40,.16);
+  --r:14px;
+  --rs:10px;
+  --font-display:"Space Grotesk","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --font-body:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:#1d4ed8;text-decoration:none}
+a:hover{text-decoration:underline}
+.app{max-width:1280px;margin:0 auto;padding:22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:900;box-shadow:var(--shadow)}
+h1,h2,h3,p{margin:0}
+h1{font-family:var(--font-display);font-size:26px;letter-spacing:-.01em}
+.sub{margin-top:3px;color:var(--muted);font-size:13px}
+.actions,.row-actions,.view-switch{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn,.icon-btn,.seg-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;box-shadow:var(--shadow)}
+.btn{padding:8px 12px}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.danger{color:#be123c;border-color:#fecdd3;background:#fff1f2}
+.btn:hover,.icon-btn:hover,.seg-btn:hover{border-color:#b6c3d4}
+.icon-btn{width:34px;height:34px;display:grid;place-items:center}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:var(--shadow)}
+.seg-btn{box-shadow:none;border:0;background:transparent;padding:6px 12px}
+.seg-btn.active{background:var(--navy);color:#fff;box-shadow:none;font-weight:700}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.metric{background:linear-gradient(180deg,#fff,#f9fbfe);border:1px solid var(--line);border-radius:12px;padding:13px 14px;box-shadow:var(--shadow)}
+.metric strong{display:block;font:800 25px/1 var(--mono)}
+.metric span{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.status-shell{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 12px;box-shadow:var(--shadow);margin-bottom:18px}
+.status-cap{display:flex;gap:8px;align-items:center;margin:0 4px 10px;color:var(--soft);font:10.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase}
+.status-cap:after{content:"";height:1px;background:var(--line-2);flex:1;order:2}
+.status-cap span:first-child{order:1}
+.status-cap span:last-child{order:3}
+.status-stack{display:grid;gap:10px}
+.status-row-wrap{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px}
+.status-row-title{font-size:15px;font-weight:900;color:var(--navy);letter-spacing:.02em}
+.status-row{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:2px 2px 6px}
+.status-sep{display:flex;align-items:center;color:var(--soft);padding:0 2px;align-self:center;user-select:none;font-size:15px}
+.status-chip{appearance:none;background:transparent;border:1px solid transparent;cursor:pointer;border-radius:11px;padding:8px 12px;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .12s ease,background .12s ease,border-color .12s;color:var(--muted);position:relative;overflow:visible;text-align:center}
+.status-chip:hover{transform:translateY(-2px);background:var(--surface-2)}
+.status-chip:before{content:"";position:static;width:8px;height:8px;border-radius:50%;background:var(--c);margin-bottom:1px;flex:none}
+.status-chip.all:before{display:none}
+.status-chip strong{display:block;color:var(--ink);font:700 20px/1 var(--mono)}
+.status-chip span{display:block;margin-top:0;color:var(--muted);font-size:12px;white-space:nowrap}
+.status-chip.active{background:var(--b);border-color:color-mix(in srgb,var(--c) 35%, white);box-shadow:none;transform:none}
+.status-chip.active strong,.status-chip.active span{color:var(--c);font-weight:700}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.search{min-width:260px;flex:1;border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px;outline:none;box-shadow:var(--shadow)}
+.search:focus{border-color:#93b4ff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.muted{color:var(--muted)}
+.section-title,.view-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 10px}
+.section-title h2,.view-title h2{font-family:var(--font-display);font-size:20px;letter-spacing:-.01em}
+.country-view .view-title h2{font-size:22px;line-height:1.2}
+.country-view .view-title .muted{font-size:16px;font-weight:800}
+.country-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.country-card{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--shadow);transition:.14s}
+.country-card:hover{transform:translateY(-2px);border-color:#cbd5e1}
+.country-card[data-drag-sort],
+.country-view .school-card[data-drag-sort],
+.program-fold[data-drag-sort]{cursor:grab}
+.country-card.sort-drag-source,
+.country-view .school-card.sort-drag-source,
+.program-fold.sort-drag-source,
+.school-link-item.sort-drag-source{
+  position:fixed!important;
+  z-index:4000;
+  margin:0!important;
+  pointer-events:none!important;
+  cursor:grabbing;
+  opacity:.98;
+  transform:scale(1.015)!important;
+  transform-origin:center;
+  border-color:#8fb4ff;
+  box-shadow:0 18px 42px rgba(15,23,42,.22),0 0 0 3px rgba(37,99,235,.13)!important;
+  transition:none!important;
+  will-change:transform;
+}
+.sort-placeholder{
+  min-width:0;
+  border:2px dashed #9bb9ed;
+  border-radius:var(--r);
+  background:rgba(219,234,254,.34);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.72);
+  box-sizing:border-box;
+}
+.country-grid>.sort-placeholder,
+.country-view .school-grid>.sort-placeholder,
+.program-fold-list>.sort-placeholder{width:100%}
+body.sort-dragging{cursor:grabbing;user-select:none}
+.country-open{appearance:none;text-align:left;background:transparent;border:0;padding:0;width:100%;color:inherit}
+.country-head{display:flex;align-items:flex-start;gap:10px}
+.country-code{font:900 20px/1 var(--mono);letter-spacing:0;color:#07152f;margin-top:3px}
+.country-name{font-family:var(--font-display);font-size:18px;font-weight:700}
+.country-meta{font:12px/1.4 var(--mono);color:var(--muted);margin-top:3px}
+.country-actions{position:absolute;top:12px;right:12px;display:flex;gap:5px}
+.country-actions .icon-btn{width:30px;height:30px;background:rgba(255,255,255,.92)}
+.country-numbers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.mini{border:1px solid var(--line);background:#f8fbff;border-radius:10px;padding:9px}
+.mini strong{display:block;font:900 19px/1 var(--mono)}
+.mini span{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.tiny-status{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px;min-height:24px}
+.pill{display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:3px 8px;background:#eef2f7;color:#526174;font-size:11px;font-weight:700}
+.country-table,.program-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.country-table th,.country-table td,.program-table th,.program-table td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+.country-table th,.program-table th{font-size:11px;color:var(--muted);background:#f8fbff}
+.country-table tr:last-child td,.program-table tr:last-child td{border-bottom:0}
+.crumb{display:flex;align-items:center;gap:9px;min-width:0}
+.back{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+.country-view{display:grid;gap:12px}
+.school-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.school-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;transition:border-color .14s,box-shadow .14s,transform .14s}
+.school-card:hover{border-color:#d3d8e2;box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.school-card.expanded{border-color:#cbd7ea}
+.school-card.empty-school{border-style:dashed}
+.school-head{padding:13px 14px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:linear-gradient(180deg,#fff,#f9fbff)}
+.school-card:not(.expanded) .school-head{border-bottom:0}
+.school-name strong{display:block;font-size:16px}
+.school-name span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.school-body{padding:12px}
+.inline-school-panel{display:grid;gap:12px}
+.inline-school-top{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
+.inline-status{display:flex;flex-wrap:wrap;gap:7px}
+.inline-status .drawer-status-chip{font-size:12.5px;padding:6px 11px}
+.inline-tools{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.inline-action-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:8px 14px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  color:var(--ink);
+  font-weight:800;
+  box-shadow:var(--shadow);
+  white-space:nowrap;
+}
+.inline-action-btn:hover{
+  border-color:#cbd5e1;
+  color:var(--navy);
+  text-decoration:none;
+}
+.inline-action-btn.primary{
+  background:var(--navy);
+  border-color:var(--navy);
+  color:#fff;
+}
+.inline-action-btn.active{
+  color:var(--navy);
+  background:#eef2f7;
+  border-color:#cbd5e1;
+}
+.empty-box{border:1px dashed #c4cfdd;background:#f9fbff;border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
+.program-card{border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:10px;background:#fff;position:relative}
+.program-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c);border-radius:12px 0 0 12px}
+.program-title{display:flex;align-items:center;gap:8px;margin-left:4px;margin-bottom:9px}
+.program-title input{font-weight:800}
+.field{width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;padding:8px 11px;outline:none}
+.field:focus{border-color:#93b4ff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field-grid .full{grid-column:1/-1}
+.label{display:grid;gap:4px;color:var(--muted);font-size:11px}
+.status-select{appearance:none;color:var(--c);background-color:var(--b);border:1px solid color-mix(in srgb,var(--c) 32%, white);border-radius:999px;padding:6px 30px 6px 12px;font-weight:800;line-height:1.15;box-shadow:inset 0 1px 0 rgba(255,255,255,.85);background-image:linear-gradient(45deg,transparent 50%,var(--c) 50%),linear-gradient(135deg,var(--c) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.status-select:focus{outline:2px solid color-mix(in srgb,var(--c) 22%, transparent);outline-offset:1px}
+.link-btn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--inset);color:var(--navy-2)}
+.table-wrap{overflow-x:auto}
+.program-table{min-width:980px}
+.program-name{min-width:240px}
+.program-table .school-row td{background:#f8fbff;font-weight:900}
+.program-table .empty-row td{color:var(--muted)}
+.school-link{appearance:none;border:0;background:transparent;color:inherit;font-weight:700;padding:0;text-align:left}
+.school-link:hover{text-decoration:underline}
+.school-list{display:flex;flex-direction:column;gap:6px}
+.school-list-head{display:flex;align-items:center;gap:8px;margin:4px 2px 10px;padding-bottom:8px;border-bottom:1.5px solid var(--line)}
+.school-list-head .code{font-family:var(--mono);font-size:11px;color:#fff;background:var(--navy);padding:1px 8px;border-radius:20px}
+.school-list-head strong{font-weight:700}
+.school-list-head .count{font-family:var(--mono);font-size:11px;color:#fff;background:var(--navy);padding:1px 8px;border-radius:20px}
+.school-row-card{display:grid;grid-template-columns:minmax(0,1fr) 92px auto 34px;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--rs);padding:9px 13px;cursor:pointer;transition:.12s;box-shadow:0 1px 1px rgba(20,24,40,.03)}
+.school-row-card:hover{border-color:#d3d8e2;box-shadow:var(--shadow)}
+.school-row-card:focus-visible{outline:2px solid var(--navy-2);outline-offset:1px}
+.school-row-name{display:flex;flex-direction:column;gap:1px;min-width:0}
+.school-row-name .zh{font-weight:700;font-size:14.5px;line-height:1.2}
+.school-row-name .en{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.school-row-programs{font-size:12px;color:var(--muted)}
+.school-row-status{justify-self:start}
+.school-row-site{justify-self:end}
+.school-row-site .icon-btn{width:30px;height:30px;background:var(--inset);color:var(--navy-2);box-shadow:none}
+.school-status-select{min-width:112px}
+.drawer-overlay{position:fixed;inset:0;background:rgba(18,22,38,.42);opacity:0;pointer-events:none;transition:.2s;z-index:45}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;right:0;top:0;height:100vh;width:min(540px,94vw);background:#fff;box-shadow:-16px 0 50px rgba(18,22,38,.22);transform:translateX(100%);transition:transform .26s cubic-bezier(.22,.61,.36,1);z-index:46;overflow:auto;overscroll-behavior:contain}
+.drawer.show{transform:translateX(0)}
+.drawer-head{position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line);padding:18px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.drawer-title strong{display:block;font-family:var(--font-display);font-size:21px}
+.drawer-title span{display:block;color:var(--muted);margin-top:2px}
+.drawer-body{padding:16px 20px 28px}
+.drawer-section{margin-top:18px}
+.drawer-section:first-child{margin-top:0}
+.drawer-section-title{font:11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.drawer .program-card{background:#f9fbff}
+.drawer-status{display:flex;flex-wrap:wrap;gap:7px}
+.drawer-status-chip{appearance:none;cursor:pointer;font:600 13px/1.2 var(--font-body);padding:7px 13px;border-radius:9px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);transition:.12s}
+.drawer-status-chip:hover{border-color:var(--c)}
+.drawer-status-chip.active{color:var(--c);background:var(--b);border-color:color-mix(in srgb,var(--c) 45%, white);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 16%, transparent)}
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.42);display:none;align-items:flex-start;justify-content:center;padding:9vh 18px;z-index:50}
+.modal-mask.show{display:flex}
+.modal{width:min(520px,100%);background:#fff;border-radius:8px;box-shadow:var(--shadow-lg);overflow:hidden}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.modal-body{padding:4px 18px 18px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line);background:#f8fbff}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .full{grid-column:1/-1}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);background:#10213f;color:#fff;border-radius:8px;padding:10px 14px;opacity:0;pointer-events:none;transition:.18s;box-shadow:var(--shadow);z-index:80}
+.toast.show{opacity:1;transform:translateX(-50%)}
+#importFile{display:none}
+@media (max-width:920px){
+  .app{padding:14px}
+  .top{align-items:flex-start;flex-direction:column}
+  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .status-row-wrap{grid-template-columns:1fr}
+  .status-row{display:flex;overflow-x:auto}
+  .status-chip{min-width:92px}
+  .school-grid{grid-template-columns:1fr}
+  .school-row-card{grid-template-columns:minmax(0,1fr) auto 34px}
+  .school-row-status{grid-column:1/-1}
+}
+@media (max-width:620px){
+  .field-grid,.form-grid,.country-numbers{grid-template-columns:1fr}
+  .section-title,.view-title{align-items:flex-start;flex-direction:column}
+  .school-row-card{grid-template-columns:minmax(0,1fr) 34px}
+  .school-row-programs{grid-column:1}
+  .school-row-status{grid-column:1/-1}
+}
+
+
+/* v5：国家页「看板」中的学校改为单列纵向展开。
+   只影响第二层国家页的学校看板；首页国家看板、清单侧边栏、数据逻辑保持 v4。 */
+.country-view .school-grid{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.country-view .school-card{
+  width:100%;
+  overflow:hidden;
+}
+.country-view .school-card:hover{
+  transform:none;
+}
+.country-view .school-head{
+  align-items:center;
+  padding:15px 16px;
+}
+.country-view .school-link.school-name{
+  width:100%;
+  text-align:left;
+  display:block;
+}
+.country-view .school-name strong{
+  font-size:19px;
+  line-height:1.24;
+}
+.country-view .school-name span{
+  font-size:13px;
+  line-height:1.3;
+}
+.country-view .school-body{
+  padding:16px;
+  background:#fff;
+  border-top:1px solid var(--line);
+}
+.country-view .inline-school-panel{
+  gap:14px;
+}
+.country-view .inline-school-top{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:14px;
+  align-items:start;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  background:#f9fbff;
+}
+.country-view .inline-school-panel > div:not(.inline-school-top){
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  background:#fff;
+}
+.country-view .inline-tools{
+  justify-content:flex-end;
+  align-content:flex-start;
+}
+.country-view .program-card:last-child{
+  margin-bottom:0;
+}
+@media (max-width:760px){
+  .country-view .inline-school-top{
+    grid-template-columns:1fr;
+  }
+  .country-view .inline-tools{
+    justify-content:flex-start;
+  }
+}
+
+
+/* v7b：国家卡片与国家页学校卡片的操作按钮悬停显示，降低默认视觉噪音。 */
+.country-actions{
+  top:14px;
+  right:14px;
+  gap:4px;
+  opacity:0;
+  transform:translateY(-3px);
+  pointer-events:none;
+  transition:opacity .16s ease, transform .16s ease;
+}
+.country-card:hover .country-actions,
+.country-card:focus-within .country-actions{
+  opacity:1;
+  transform:translateY(0);
+  pointer-events:auto;
+}
+.country-actions .icon-btn{
+  width:26px;
+  height:26px;
+  border-radius:8px;
+  background:rgba(248,250,252,.78);
+  border-color:rgba(226,232,240,.85);
+  color:#6b7280;
+  box-shadow:none;
+  font-size:13px;
+  backdrop-filter:blur(6px);
+}
+.country-actions .icon-btn:hover{
+  background:#fff;
+  border-color:#cbd5e1;
+  color:var(--navy);
+  box-shadow:0 3px 10px rgba(20,24,40,.08);
+}
+.country-actions .icon-btn[data-action="delete-country"]:hover{
+  background:#fff7f7;
+  border-color:#fecdd3;
+  color:#be123c;
+}
+.country-view .school-head{
+  position:relative;
+  padding-right:146px;
+  min-height:104px;
+  padding-top:22px;
+  padding-bottom:22px;
+}
+.country-view .school-name strong{
+  margin-bottom:3px;
+}
+.country-view .school-head > .row-actions{
+  position:absolute;
+  top:14px;
+  right:16px;
+  display:flex;
+  flex-wrap:nowrap;
+  gap:5px;
+  opacity:0;
+  transform:translateY(-3px);
+  pointer-events:none;
+  transition:opacity .16s ease, transform .16s ease;
+  z-index:2;
+}
+.country-view .school-card:hover .school-head > .row-actions,
+.country-view .school-card:focus-within .school-head > .row-actions{
+  opacity:1;
+  transform:translateY(0);
+  pointer-events:auto;
+}
+.country-view .school-head > .row-actions .icon-btn{
+  width:26px;
+  height:26px;
+  min-width:26px;
+  border-radius:8px;
+  background:rgba(248,250,252,.78);
+  border-color:rgba(226,232,240,.85);
+  color:#6b7280;
+  box-shadow:none;
+  font-size:12px;
+  line-height:1;
+  backdrop-filter:blur(6px);
+}
+.country-view .school-head > .row-actions .icon-btn:hover{
+  background:#fff;
+  border-color:#cbd5e1;
+  color:var(--navy);
+  box-shadow:0 3px 10px rgba(20,24,40,.08);
+}
+.country-view .school-head > .row-actions .icon-btn[data-action="delete-school"]:hover{
+  background:#fff7f7;
+  border-color:#fecdd3;
+  color:#be123c;
+}
+.highlight-btn .highlight-dot{
+  width:10px;
+  height:10px;
+  border-radius:999px;
+  background:var(--hi,#cbd5e1);
+  box-shadow:0 0 0 2px rgba(255,255,255,.78),0 0 0 3px color-mix(in srgb,var(--hi,#cbd5e1) 36%, transparent);
+}
+.highlight-btn.active{
+  background:var(--hi-bg)!important;
+  border-color:var(--hi-border)!important;
+  color:var(--hi)!important;
+}
+.country-view .school-card.highlighted{
+  border-color:var(--hi-border);
+  box-shadow:0 1px 2px rgba(20,24,40,.04),0 8px 20px color-mix(in srgb,var(--hi) 13%, transparent);
+}
+.country-view .school-card.highlighted .school-head{
+  background:linear-gradient(90deg,var(--hi-bg),#fff 56%);
+}
+.country-view .school-card.highlighted .school-head:before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:5px;
+  background:var(--hi);
+}
+.program-fold-list{
+  display:grid;
+  gap:10px;
+}
+.program-fold{
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  background:#fff;
+  box-shadow:0 1px 2px rgba(20,24,40,.04),0 5px 14px rgba(20,24,40,.045);
+  overflow:hidden;
+  transition:border-color .14s ease, box-shadow .14s ease;
+}
+.program-fold:hover{
+  border-color:#d3d8e2;
+  box-shadow:var(--shadow);
+}
+.program-fold.expanded{
+  border-color:#cbd7ea;
+}
+.program-fold-head{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:82px;
+  padding:18px 16px;
+  background:linear-gradient(180deg,#fff,#f9fbff);
+}
+.program-fold-title{
+  appearance:none;
+  border:0;
+  background:transparent;
+  color:inherit;
+  padding:0;
+  min-width:0;
+  text-align:left;
+  flex:1;
+}
+.program-fold-title strong{
+  display:block;
+  font-size:16px;
+  line-height:1.25;
+  font-weight:900;
+}
+.program-fold-title span{
+  display:block;
+  margin-top:4px;
+  color:var(--muted);
+  font-size:12.5px;
+}
+.program-fold-actions{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  opacity:.55;
+  transition:opacity .14s ease;
+}
+.program-fold:hover .program-fold-actions,
+.program-fold:focus-within .program-fold-actions{
+  opacity:1;
+}
+.program-fold-actions .icon-btn{
+  width:26px;
+  height:26px;
+  min-width:26px;
+  border-radius:8px;
+  background:rgba(248,250,252,.78);
+  border-color:rgba(226,232,240,.85);
+  color:#6b7280;
+  box-shadow:none;
+  font-size:12px;
+  line-height:1;
+}
+.program-fold-actions .icon-btn:hover{
+  background:#fff;
+  border-color:#cbd5e1;
+  color:var(--navy);
+  box-shadow:0 3px 10px rgba(20,24,40,.08);
+}
+.program-fold.highlighted{
+  border-color:var(--hi-border);
+  box-shadow:0 1px 2px rgba(20,24,40,.04),0 8px 20px color-mix(in srgb,var(--hi) 11%, transparent);
+}
+.program-fold.highlighted .program-fold-head{
+  background:linear-gradient(90deg,var(--hi-bg),#fff 58%);
+}
+.program-fold.highlighted .program-fold-head:before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:5px;
+  background:var(--hi);
+}
+.program-fold-body{
+  border-top:1px solid var(--line);
+  padding:14px;
+  background:#fff;
+}
+.program-fold-body .program-card{
+  margin-bottom:0;
+}
+@media (hover:none){
+  .country-actions,
+  .country-view .school-head > .row-actions{
+    opacity:.42;
+    transform:none;
+    pointer-events:auto;
+  }
+  .country-actions .icon-btn,
+  .country-view .school-head > .row-actions .icon-btn{
+    background:transparent;
+    border-color:transparent;
+    backdrop-filter:none;
+  }
+}
+@media (max-width:620px){
+  .country-view .school-head{
+    min-height:90px;
+    padding-top:18px;
+    padding-right:140px;
+    padding-bottom:18px;
+  }
+  .country-view .school-head > .row-actions{
+    right:12px;
+  }
+  .program-fold-head{
+    min-height:76px;
+    padding:16px 14px;
+  }
+}
+.note-editor{
+  display:grid;
+  gap:8px;
+  min-width:0;
+}
+.note-tools{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.note-image-btn{
+  padding:6px 10px;
+  font-size:12px;
+}
+.note-images{
+  display:grid;
+  gap:8px;
+  margin-top:2px;
+  max-width:100%;
+  min-width:0;
+}
+.note-image-card{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  padding:8px;
+  max-width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+.note-image-card a{
+  text-decoration:none;
+}
+.note-image-link{
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+}
+.note-image-card img{
+  display:block;
+  width:auto;
+  max-width:100%;
+  max-height:300px;
+  object-fit:contain;
+  border-radius:8px;
+  background:#f8fafc;
+  margin:0 auto;
+}
+.note-image-meta{
+  margin-top:6px;
+  color:var(--muted);
+  font-size:11px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.note-image-actions{
+  position:absolute;
+  top:8px;
+  right:8px;
+  display:flex;
+  gap:5px;
+}
+.note-image-actions .icon-btn{
+  width:26px;
+  height:26px;
+  min-width:26px;
+  background:rgba(255,255,255,.9);
+  box-shadow:0 2px 8px rgba(20,24,40,.08);
+}
+.note-image-actions .icon-btn:hover{
+  background:#fff;
+  border-color:#cbd5e1;
+  color:var(--navy);
+}
+.note-image-actions .icon-btn.note-image-delete:hover{
+  background:#fff7f7;
+  border-color:#fecdd3;
+  color:#be123c;
+}
+.rich-note-wrap{
+  display:grid;
+  gap:8px;
+  min-width:0;
+}
+.rich-note-toolbar{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.rich-note-btn{
+  padding:6px 10px;
+  font-size:12px;
+}
+.rich-note-format{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  flex-wrap:wrap;
+}
+.rich-note-format .icon-btn{
+  width:28px;
+  height:28px;
+  min-width:28px;
+  box-shadow:none;
+  font-weight:800;
+}
+.rich-note-toolset{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding-left:3px;
+}
+.rich-note-chip{
+  height:28px;
+  min-width:30px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  color:#334155;
+  font-size:12px;
+  font-weight:800;
+  box-shadow:0 1px 3px rgba(20,24,40,.05);
+  cursor:pointer;
+}
+.rich-note-chip:hover{
+  border-color:#cbd5e1;
+  background:#f8fafc;
+  color:var(--navy);
+}
+.rich-note-swatch{
+  position:relative;
+  width:28px;
+  height:28px;
+  min-width:28px;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  box-shadow:0 1px 3px rgba(20,24,40,.05);
+  cursor:pointer;
+}
+.rich-note-swatch:before{
+  content:"";
+  position:absolute;
+  inset:6px;
+  border-radius:999px;
+  background:var(--swatch);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);
+}
+.rich-note-swatch:hover{
+  border-color:#94a3b8;
+  background:#f8fafc;
+}
+.rich-note-editor{
+  min-height:96px;
+  max-width:100%;
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  padding:10px 12px;
+  outline:none;
+  color:var(--ink);
+  line-height:1.65;
+  overflow-x:hidden;
+  overflow-wrap:anywhere;
+}
+.rich-note-editor:empty:before{
+  content:attr(data-placeholder);
+  color:var(--soft);
+}
+.rich-note-editor:focus{
+  border-color:#93b4ff;
+  box-shadow:0 0 0 3px rgba(37,99,235,.1);
+}
+.rich-note-editor p,
+.rich-note-editor div{
+  margin:0 0 8px;
+}
+.rich-note-editor p:last-child,
+.rich-note-editor div:last-child{
+  margin-bottom:0;
+}
+.rich-note-image{
+  position:relative;
+  display:block;
+  width:fit-content;
+  margin:10px 0;
+  padding:8px;
+  max-width:100%;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#f8fafc;
+  overflow:hidden;
+}
+.rich-note-image img{
+  display:block;
+  width:auto;
+  max-width:100%;
+  max-height:420px;
+  object-fit:contain;
+  border-radius:8px;
+  background:#fff;
+  margin:0;
+}
+.rich-note-image.selected{
+  border-color:#93b4ff;
+  box-shadow:0 0 0 3px rgba(37,99,235,.1);
+}
+.rich-note-image-actions{
+  position:absolute;
+  top:8px;
+  right:8px;
+  display:flex;
+  gap:5px;
+  opacity:0;
+  transition:opacity .14s ease;
+}
+.rich-note-image:hover .rich-note-image-actions,
+.rich-note-image:focus-within .rich-note-image-actions{
+  opacity:1;
+}
+.rich-note-image-actions .icon-btn{
+  width:26px;
+  height:26px;
+  min-width:26px;
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 2px 8px rgba(20,24,40,.08);
+  font-size:18px;
+  line-height:1;
+}
+.rich-note-image-actions .icon-btn:hover{
+  background:#fff;
+  border-color:#cbd5e1;
+  color:var(--navy);
+}
+.rich-note-image-actions .icon-btn[data-action="delete-rich-note-image"]:hover{
+  background:#fff7f7;
+  border-color:#fecdd3;
+  color:#be123c;
+}
+.rich-note-resize{
+  position:absolute;
+  right:4px;
+  bottom:4px;
+  width:14px;
+  height:14px;
+  border-radius:4px;
+  background:#fff;
+  border:1px solid #94a3b8;
+  box-shadow:0 1px 4px rgba(20,24,40,.16);
+  cursor:nwse-resize;
+  opacity:0;
+}
+.rich-note-image:hover .rich-note-resize,
+.rich-note-image.selected .rich-note-resize{
+  opacity:1;
+}
+
+</style>
+<link rel="stylesheet" href="tracker.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">SA</div>
+      <div>
+        <h1>留学申请进度追踪</h1>
+        <p class="sub" id="saveState">本地数据</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" data-action="add-country">添加国家</button>
+      <button class="btn" data-action="export">导出备份</button>
+      <button class="btn" data-action="import">导入备份</button>
+    </div>
+  </header>
+
+  <section class="summary" id="summary"></section>
+
+  <section class="status-shell">
+    <div class="status-cap"><span id="progressTitle">专业申请进度</span><span id="progressScope">全部国家 · 按专业统计</span></div>
+    <div class="status-stack" id="statusBar"></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="view-switch">
+      <div class="seg">
+        <button class="seg-btn active" data-view-mode="board">看板</button>
+        <button class="seg-btn" data-view-mode="list">清单</button>
+      </div>
+      <span class="muted" id="scopeText"></span>
+    </div>
+    <input class="search" id="search" type="search" autocomplete="off" placeholder="搜索国家、学校或专业">
+  </div>
+
+  <main id="view"></main>
+</div>
+
+<input id="importFile" type="file" accept=".json,application/json">
+<div class="drawer-overlay" id="drawerOverlay" data-action="close-drawer"></div>
+<aside class="drawer program-drawer" id="programDrawer" aria-label="专业详情"></aside>
+<aside class="drawer" id="drawer" aria-label="学校公共资料"></aside>
+<dialog id="imageViewer"><div class="viewer-head"><span>截图查看</span><button class="btn" data-action="close-image">关闭</button></div><img alt="备注截图"><p class="hint">原有截图按已保存的清晰度显示；新插入截图保留原始图片。</p></dialog>
+<div class="modal-mask" id="modalMask"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+"use strict";
+
+const API = "/api/data";
+const STATUS=[
+  ["undetermined","未提交","#667085","#f5f7fa"],
+  ["submitted","已提交","#5267b3","#f0f3ff"],
+  ["admitted","已录取","#238261","#eef9f3"],
+  ["rejected","未录取","#98624f","#fbf2ee"]
+];
+const LEGACY_STATUS={undetermined:"未确定",preparing:"准备中",waiting_open:"待开放",open:"已开放",submitted:"已提交",waiting:"等结果",admitted:"已录",rejected:"已拒",withdrawn:"放弃"};
+// Interpret old statuses without erasing the original saved values.
+const statusId=id=>id==="waiting"?"submitted":STATUS.some(x=>x[0]===id)?id:"undetermined";
+const HIGHLIGHTS=[
+  ["amber","柔黄","#f59e0b","#fffbeb","#fde68a"],
+  ["mint","薄荷","#16a34a","#f0fdf4","#bbf7d0"],
+  ["sky","浅蓝","#2563eb","#eff6ff","#bfdbfe"],
+  ["rose","柔红","#e11d48","#fff1f2","#fecdd3"]
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const slug=s=>String(s||"item").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,54)||"item";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const href=s=>!s?"":/^https?:\/\//i.test(s)?s:"https://"+s;
+const st=id=>STATUS.find(x=>x[0]===statusId(id))||STATUS[0];
+const hi=id=>HIGHLIGHTS.find(x=>x[0]===id)||null;
+const nextHighlight=id=>{
+  const i=HIGHLIGHTS.findIndex(x=>x[0]===id);
+  return i<0?HIGHLIGHTS[0][0]:i===HIGHLIGHTS.length-1?"":HIGHLIGHTS[i+1][0];
+};
+const NOTE_IMAGE_TYPES=new Set(["image/png","image/jpeg","image/webp"]);
+let state={countries:[],accounts:undefined,screen:"home",countryId:"",viewMode:"board",status:"",statusScope:"",query:"",modal:null,drawer:null,programDrawer:null,expandedSchoolId:"",expandedProgramIds:{},expandedSchoolInfoIds:{}};
+let activeRichNoteEditor=null,activeRichNoteRange=null;
+const noteHistory=new Map();
+let dataReady=false,saveError=false,dataRevision="",saveConflict=false;
+
+function normalizeData(){
+  state.countries.forEach(c=>{
+    if(!Array.isArray(c.schools))c.schools=[];
+    c.schools.forEach(s=>{
+      if(typeof s.status!=="string")s.status="undetermined";
+      // Snapshot old records in memory. Reading a file does not trigger a save.
+      if(!isApplicationStatus(s.applicationStatus))s.applicationStatus=schoolStatus(s);
+      if(s.highlight&&!HIGHLIGHTS.some(x=>x[0]===s.highlight))delete s.highlight;
+      if(typeof s.note!=="string")s.note="";
+      if(typeof s.noteHtml!=="string")s.noteHtml="";
+      if(!Array.isArray(s.noteImages))s.noteImages=[];
+      if(!s.noteHtml.trim())s.noteHtml=legacyNoteToHtml(s);
+      if(s.howToApply){
+        const note=s.howToApply;
+        if(typeof note.note!=="string")note.note="";
+        if(typeof note.noteHtml!=="string")note.noteHtml="";
+        if(!Array.isArray(note.noteImages))note.noteImages=[];
+        if(!note.noteHtml.trim())note.noteHtml=legacyNoteToHtml(note);
+      }
+      if(!Array.isArray(s.programs))s.programs=[];
+      s.programs.forEach(p=>{
+        if(typeof p.status!=="string")p.status="undetermined";
+        if(p.highlight&&!HIGHLIGHTS.some(x=>x[0]===p.highlight))delete p.highlight;
+        ["name","link","openDate","deadline","duration","appFee","tuition","note"].forEach(k=>{if(typeof p[k]!=="string")p[k]=""});
+        if(typeof p.noteHtml!=="string")p.noteHtml="";
+        if(!Array.isArray(p.noteImages))p.noteImages=[];
+        if(!p.noteHtml.trim())p.noteHtml=legacyNoteToHtml(p);
+      });
+    });
+  });
+}
+// ===== 本地文件持久化 =====
+async function load(){
+  try{
+    const res=await fetch(API,{cache:"no-store"});
+    if(!res.ok)throw new Error("读取失败（"+res.status+"）");
+    const saved=await res.json();
+    if(saved!==null)validateData(saved);
+    if(saved!==null&&(!saved||!Array.isArray(saved.countries)))throw new Error("数据格式不正确");
+    dataRevision=res.headers.get('ETag')||"";
+    state.countries=saved?.countries ?? [];state.accounts=saved?.accounts;normalizeData();
+    state.screen=saved?.screen||"home";state.countryId=saved?.countryId||"";state.viewMode=saved?.viewMode||"board";
+    if(state.screen==="country"&&!findCountry(state.countryId))state.screen="home";
+    dataReady=true;$("#saveState").textContent="已保存 · 本地文件";
+    if(saved===null)save();return true;
+  }catch(e){
+    $("#saveState").textContent="读取失败 · 未覆盖已有文件";
+    $("#view").innerHTML='<div class="empty-box">无法读取本地数据。请确认服务正在运行后刷新页面。<br>'+esc(e.message)+'</div>';
+    return false;
+  }
+}
+
+let _saveTimer=null,_savePending=false,_saveInFlight=false,editGeneration=0;
+// Accounts share the same atomic save and backup, and remain absent in older files.
+const EMPTY_ACCOUNTS=Object.freeze([]);
+function applicationAccounts(){return Array.isArray(state.accounts)?state.accounts:EMPTY_ACCOUNTS}
+function applicationAccountFields(fields,previous=null){
+ if(!fields||typeof fields!=="object"||Array.isArray(fields))return null;
+ const result={};
+ for(const key of ["label","username","password","url","note"]){
+   const value=Object.prototype.hasOwnProperty.call(fields,key)?fields[key]:previous?.[key]??"";
+   if(typeof value!=="string")return null;
+   result[key]=value;
+ }
+ if(!result.label.trim()||!result.username.trim())return null;
+ if(!previous||Object.prototype.hasOwnProperty.call(fields,"label"))result.label=result.label.trim();
+ if(!previous||Object.prototype.hasOwnProperty.call(fields,"url")){
+   if(result.url.trim()){
+     result.url=linkUrl(result.url);
+     if(!result.url)return null;
+   }else result.url="";
+ }
+ return result;
+}
+function addApplicationAccount(fields){
+ const clean=applicationAccountFields(fields);
+ if(!clean)return null;
+ const list=applicationAccounts(),base="account-"+uid();
+ let id=base,n=0;while(list.some(item=>item.id===id))id=base+"-"+(++n);
+ const account={id,...clean};state.accounts=[...list,account];return account;
+}
+function updateApplicationAccount(id,fields){
+ const list=applicationAccounts(),current=list.find(item=>item.id===id);
+ if(!current)return false;
+ const clean=applicationAccountFields(fields,current);
+ if(!clean||Object.keys(clean).every(key=>clean[key]===current[key]))return false;
+ state.accounts=list.map(item=>item===current?{...item,...clean}:item);return true;
+}
+function removeApplicationAccount(id){
+ const list=applicationAccounts();
+ if(!list.some(item=>item.id===id))return false;
+ const remaining=list.filter(item=>item.id!==id);state.accounts=remaining.length?remaining:undefined;return true;
+}
+function cycleApplicationAccountHighlight(id){
+ const account=applicationAccounts().find(item=>item.id===id);
+ if(!account)return false;
+ const next=nextHighlight(account.highlight);
+ if(next)account.highlight=next;else delete account.highlight;
+ return true;
+}
+function accountPayload(){return state.accounts===undefined?{}:{accounts:state.accounts}}
+function payload(){return {version:3,savedAt:new Date().toISOString(),countries:state.countries,...accountPayload(),screen:state.screen,countryId:state.countryId,viewMode:state.viewMode}}
+function save(){
+  if(!dataReady)return;
+  editGeneration++;
+  _savePending = true;
+  $("#saveState").textContent = "保存中…";
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(flushSave, 350);
+}
+async function flushSave(){
+  clearTimeout(_saveTimer);
+  if(!dataReady||!_savePending||_saveInFlight)return;
+  _savePending=false;_saveInFlight=true;
+  try{
+    const res=await fetch(API,{method:"PUT",headers:{"Content-Type":"application/json","If-Match":dataRevision},body:JSON.stringify(payload())});
+    if(res.status===409){saveConflict=true;throw new Error("保存冲突")}
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const result=await res.json();if(!result.ok)throw new Error("保存未完成");
+    dataRevision=res.headers.get('ETag')||dataRevision;
+    saveError=false;saveConflict=false;$("#saveState").textContent=_savePending?"保存中…":"已保存 · 本地文件";
+  }catch(e){
+    _savePending=true;saveError=true;
+    $("#saveState").innerHTML=saveConflict?'另一窗口已更新 · 请先导出当前备份，再刷新同步':'保存失败 · 内容仍在页面中 <button class="text-btn" data-action="retry-save">重试保存</button>';
+  }finally{
+    _saveInFlight=false;
+    if(_savePending&&!saveError)_saveTimer=setTimeout(flushSave,50);
+  }
+}
+window.addEventListener("beforeunload",e=>{
+  if(_savePending||_saveInFlight){flushSave();e.preventDefault();e.returnValue="";}
+});
+// ===== 持久化逻辑结束 =====
+function allSchools(list=state.countries){return list.flatMap(c=>c.schools.map(s=>({...s,country:c})))}
+function allPrograms(list=state.countries){return allSchools(list).flatMap(s=>s.programs.map(p=>({...p,school:s,country:s.country})))}
+function applicationItems(list=state.countries){
+  return allPrograms(list);
+}
+function isApplicationStatus(id){return STATUS.some(option=>option[0]===id)}
+function schoolStatus(s){
+ if(isApplicationStatus(s?.applicationStatus))return s.applicationStatus;
+ const old=statusId(s?.status);
+ if(old!=="undetermined")return old;
+ const programs=Array.isArray(s?.programs)?s.programs:[];
+ const outcomes=new Set(programs.map(p=>statusId(p?.status)));
+ return ["admitted","submitted","rejected"].find(id=>outcomes.has(id))||"undetermined";
+}
+function countSchools(schools){
+ const totals=Object.fromEntries(STATUS.map(([id])=>[id,0]));
+ for(const school of schools)totals[schoolStatus(school)]++;
+ return totals;
+}
+function setSchoolApplicationStatus(s,value){
+ if(!s||!isApplicationStatus(value)||schoolStatus(s)===value)return false;
+ s.applicationStatus=value;return true;
+}
+function setProgramApplicationStatus(s,p,value){
+ if(!s||!p||!s.programs.includes(p)||!isApplicationStatus(value)||statusId(p.status)===value)return false;
+ if(!isApplicationStatus(s.applicationStatus))s.applicationStatus=schoolStatus(s);
+ if(p.status&&!isApplicationStatus(p.status)&&!p.legacyStatus)p.legacyStatus=p.status;
+ p.status=value;return true;
+}
+// Recommenders belong to one program. Reading older records never adds a field.
+const EMPTY_RECOMMENDERS=Object.freeze([]);
+function programRecommenders(p){return Array.isArray(p?.recommenders)?p.recommenders:EMPTY_RECOMMENDERS}
+function addProgramRecommender(p,name){
+ if(!p||typeof p!=="object"||Array.isArray(p)||typeof name!=="string"||!name.trim())return null;
+ if(p.recommenders!==undefined&&!Array.isArray(p.recommenders))return null;
+ const list=programRecommenders(p),base="rec-"+uid();
+ let id=base,n=0;while(list.some(person=>person.id===id))id=base+"-"+(++n);
+ const person={id,name:name.trim(),submitted:false};
+ p.recommenders=[...list,person];return person;
+}
+function updateProgramRecommender(p,id,field,value){
+ const list=programRecommenders(p),record=list.find(person=>person.id===id);
+ if(!record||record[field]===value)return false;
+ p.recommenders=list.map(person=>person===record?{...person,[field]:value}:person);return true;
+}
+function setRecommenderSubmitted(p,id,value){
+ return typeof value==="boolean"&&updateProgramRecommender(p,id,"submitted",value);
+}
+function renameProgramRecommender(p,id,name){
+ if(typeof name!=="string"||!name.trim())return false;
+ return updateProgramRecommender(p,id,"name",name.trim());
+}
+function removeProgramRecommender(p,id){
+ const list=programRecommenders(p);
+ if(!list.some(person=>person.id===id))return false;
+ const remaining=list.filter(person=>person.id!==id);
+ if(remaining.length)p.recommenders=remaining;else delete p.recommenders;
+ return true;
+}
+function statusItemsForCountry(c){return allPrograms([c])}
+function statusItemsForSchool(s){return s.programs}
+function isChecklistMode(){return state.viewMode==="list"}
+function scopeCountries(){return !isChecklistMode()&&state.screen==="country"?[findCountry(state.countryId)].filter(Boolean):state.countries}
+function findCountry(id){return state.countries.find(c=>c.id===id)}
+function findSchool(cid,sid){return findCountry(cid)?.schools.find(s=>s.id===sid)}
+function findProgram(cid,sid,pid){return findSchool(cid,sid)?.programs.find(p=>p.id===pid)}
+function counts(list=applicationItems()){
+  const out={};STATUS.forEach(s=>out[s[0]]=0);list.forEach(p=>{const id=statusId(p.status);out[id]=(out[id]||0)+1});return out;
+}
+function highlightVars(id){
+  const h=hi(id);
+  return h?`--hi:${h[2]};--hi-bg:${h[3]};--hi-border:${h[4]};`:"";
+}
+function highlightButton(type,cid,sid,id,current){
+  const h=hi(current),action=`cycle-${type}-highlight`;
+  const itemAttr=id?` ${type==="link"?"data-link-id":type==="account"?"data-account-id":"data-program"}="${esc(id)}"`:"";
+  return `<button class="icon-btn highlight-btn ${h?"active":""}" data-action="${action}" data-country="${esc(cid)}" data-school="${esc(sid)}"${itemAttr} style="${highlightVars(current)}" title="${h?"高亮："+h[1]+"，点击切换":"添加高亮"}" aria-label="${type==="link"?"链接高亮："+(h?h[1]:"无"):"高亮"}"><span class="highlight-dot"></span></button>`;
+}
+function schoolQuery(s,q){return [s.nameZh,s.nameEn,s.website,s.note].join(" ").toLowerCase().includes(q)}
+function programQuery(p,q){return [p.name,p.link,p.deadline,p.duration,p.tuition,p.appFee,p.note].join(" ").toLowerCase().includes(q)}
+function countryQuery(c,q){return [c.name,c.code,c.region].join(" ").toLowerCase().includes(q)}
+function schoolQualifies(s,q){
+ const own=!q||schoolQuery(s,q),schoolFilter=!!state.status&&state.statusScope==="school";
+ if(schoolFilter&&schoolStatus(s)!==state.status)return false;
+ if(own&&(!state.status||schoolFilter))return true;
+ return s.programs.some(p=>(schoolFilter||!state.status||statusId(p.status)===state.status)&&(own||programQuery(p,q)));
+}
+function visibleCountries(){const q=state.query.trim().toLowerCase();return state.countries.filter(c=>c.schools.some(s=>schoolQualifies(s,countryQuery(c,q)?"":q))||(!state.status&&countryQuery(c,q)))}
+function visibleSchools(c){const q=state.query.trim().toLowerCase();return c.schools.filter(s=>schoolQualifies(s,countryQuery(c,q)?"":q))}
+function visiblePrograms(s){
+ const q=state.query.trim().toLowerCase(),c=findCountry(state.countryId),own=!q||schoolQuery(s,q)||(c&&countryQuery(c,q));
+ if(state.status&&state.statusScope==="school"&&schoolStatus(s)!==state.status)return [];
+ return s.programs.filter(p=>(state.statusScope==="school"||!state.status||statusId(p.status)===state.status)&&(own||programQuery(p,q)));
+}
+function renderSummary(){
+ const list=scopeCountries(),schools=allSchools(list),schoolCounts=countSchools(schools);
+ const schoolTotal=["收录学校",schools.length,"所"],schoolApplied=["已申请学校",schools.length-schoolCounts.undetermined,"所"];
+ let metrics=[schoolTotal,schoolApplied];
+ if(!isChecklistMode()){
+   const ps=allPrograms(list),cs=counts(ps);
+   metrics=[schoolTotal,["收录专业",ps.length,"个"],schoolApplied,["已申请专业",ps.length-cs.undetermined,"个"]];
+ }
+ $("#summary").className=isChecklistMode()?"summary summary-school":"summary";
+ $("#summary").innerHTML=metrics.map(x=>`<div class="metric"><strong>${x[1]}<small>${x[2]}</small></strong><span>${x[0]}</span></div>`).join("");
+}
+function renderStatusBar(){
+ const list=scopeCountries(),bySchool=isChecklistMode(),items=bySchool?allSchools(list):allPrograms(list);
+ const cs=bySchool?countSchools(items):counts(items),kind=bySchool?"学校":"专业",unit=bySchool?"所":"个",scope=bySchool?"school":"program";
+ $("#progressTitle").textContent=kind+"申请进度";
+ $("#progressScope").textContent=(bySchool||state.screen!=="country"?"全部国家":list[0]?.name||"")+" · 按"+kind+"统计";
+ const chip=(id,label,count,color,bg,sub)=>`<button class="status-chip ${id?"":"all"} ${state.status===id?"active":""}" data-status="${id}" data-status-scope="${scope}" style="--c:${color};--b:${bg}" aria-pressed="${state.status===id}"><strong>${count}<small>${unit}</small></strong><span>${label}</span>${sub?`<small class="chip-hint">${sub}</small>`:""}</button>`;
+ $("#statusBar").innerHTML=`<div class="progress-grid">${chip("","全部"+kind,items.length,"#1e2a52","#eef2f7","")}${STATUS.map(x=>chip(x[0],x[1],cs[x[0]],x[2],x[3],x[0]==="submitted"?"等待结果":"")).join("")}</div><div class="progress-footer"><span>未提交 → 已提交 → 录取或未录取。</span>${state.status?`<button class="text-btn" data-status="" data-status-scope="${scope}">清除「${st(state.status)[1]}」筛选</button>`:""}</div>`;
+}
+function statusDots(){
+  return STATUS.map(s=>`<i style="--c:${s[2]}" title="${s[1]}"></i>`).join("");
+}
+function tinyStatus(list){
+  const cs=counts(list);
+  const hits=STATUS.filter(s=>cs[s[0]]);
+  if(!hits.length)return `<span class="pill" style="--c:#64748b;--b:#f1f5f9">未添加专业</span>`;
+  return hits.map(s=>`<span class="pill" style="color:${s[2]};background:${s[3]}">${s[1]} ${cs[s[0]]}</span>`).join("");
+}
+function countryStatusSummary(c,programs){
+ const row=(label,unit,total,values)=>`<div class="country-status-row"><span class="country-status-kind">${label}状态</span><span class="country-status-counts">${total?STATUS.filter(([id])=>values[id]).map(([id,text,color,bg])=>`<span class="pill" style="color:${color};background:${bg}">${text} ${values[id]} ${unit}</span>`).join(""):`<span class="muted">暂无${label}</span>`}</span></div>`;
+ return `<div class="country-status-summary">${row("学校","所",c.schools.length,countSchools(c.schools))}${row("专业","个",programs.length,counts(programs))}</div>`;
+}
+function homeBoard(){
+  if(!state.countries.length)return `<div class="empty-box">还没有国家或地区。点击“添加国家”开始记录申请。</div>`;
+  const list=visibleCountries();
+  if(!list.length)return `<div class="empty-box">没有匹配结果。</div>`;
+  return `<div class="section-title"><h2>国家 / 地区</h2><span class="muted">${list.length} 个入口</span></div><div class="country-grid">${list.map(c=>{
+    const ps=allPrograms([c]);
+    return `<article class="country-card" data-drag-sort="country" data-country="${c.id}">
+      <button class="country-open" data-action="open-country" data-country="${c.id}">
+        <div class="country-head"><span class="country-code">${esc(c.code)}</span><div><div class="country-name">${esc(c.name)}</div><div class="country-meta">${esc(c.region)} · ${esc(c.code)}</div></div></div>
+        <div class="country-numbers"><div class="mini"><strong>${c.schools.length}</strong><span>学校</span></div><div class="mini"><strong>${ps.length}</strong><span>专业</span></div></div>
+        ${countryStatusSummary(c,ps)}
+      </button>
+      <div class="country-actions"><button class="icon-btn" title="编辑国家" data-action="edit-country" data-country="${c.id}">✎</button><button class="icon-btn" title="删除国家" data-action="delete-country" data-country="${c.id}">×</button></div>
+    </article>`;
+  }).join("")}</div>`;
+}
+function schoolChecklistGroups(){
+  const q=state.query.trim().toLowerCase(),groups=[];
+  for(const country of state.countries){
+    const countryMatch=!q||countryQuery(country,q);
+    const schools=country.schools.filter(s=>(!state.status||schoolStatus(s)===state.status)&&
+      (countryMatch||[s.nameZh,s.nameEn].some(name=>(name||"").toLowerCase().includes(q))));
+    if(schools.length||(!country.schools.length&&!state.status&&countryMatch))groups.push({country,schools});
+  }
+  return groups;
+}
+// Page-only disclosure state; never serialize it with application records.
+const checklistFolds=new Set(),filteredChecklistFolds=new Set();
+let checklistFoldFilter="";
+function checklistCollapsedCountries(){
+  const q=state.query.trim().toLowerCase(),key=q||state.status?JSON.stringify([q,state.status]):"";
+  if(key!==checklistFoldFilter){checklistFoldFilter=key;filteredChecklistFolds.clear()}
+  return key?filteredChecklistFolds:checklistFolds;
+}
+function setChecklistDisclosure(button,expanded){
+  button.setAttribute("aria-expanded",String(expanded));
+  const body=document.getElementById(button.getAttribute("aria-controls"));
+  if(body)body.hidden=!expanded;
+}
+function checklistBulkLabel(anyExpanded){return anyExpanded?"全部收起":"全部展开"}
+function toggleChecklistCountry(cid,button){
+  if(!isChecklistMode()||!findCountry(cid))return;
+  const folds=checklistCollapsedCountries(),expanded=folds.delete(cid);
+  if(!expanded)folds.add(cid);
+  if(button){
+    setChecklistDisclosure(button,expanded);
+    const list=button.closest?.(".school-checklist"),bulk=list?.querySelector("[data-action='toggle-all-checklist-countries']");
+    if(bulk)bulk.textContent=checklistBulkLabel(!!list.querySelector('.checklist-country-toggle[aria-expanded="true"]'));
+  }
+}
+function toggleAllChecklistCountries(button){
+  if(!isChecklistMode())return;
+  const groups=schoolChecklistGroups(),folds=checklistCollapsedCountries();
+  if(!groups.length)return;
+  const expand=groups.every(({country})=>folds.has(country.id));
+  for(const {country} of groups){if(expand)folds.delete(country.id);else folds.add(country.id)}
+  if(button){
+    const list=button.closest(".school-checklist");
+    list.querySelectorAll(".checklist-country-toggle").forEach(toggle=>setChecklistDisclosure(toggle,expand));
+    button.textContent=checklistBulkLabel(expand);
+  }
+}
+const openRecommendationSchools = new Set();
+
+function recommendationPrograms(school) {
+  return school.programs.filter(program => ["submitted", "admitted", "rejected"].includes(statusId(program.status)));
+}
+
+function schoolReferencesLabel(school) {
+  let total = 0;
+  let submitted = 0;
+  for (const program of recommendationPrograms(school)) {
+    for (const person of programRecommenders(program)) {
+      total++;
+      if (person.submitted) submitted++;
+    }
+  }
+  return total ? `推荐信 ${submitted}/${total}` : "推荐信";
+}
+
+function recommendationProjectContents(program) {
+  const people = programRecommenders(program);
+  const submitted = people.filter(person => person.submitted).length;
+  const entries = people.map(person => {
+    const name = esc(person.name);
+    return `<li class="ref-person" data-ref-id="${esc(person.id)}">
+      <span class="ref-person-name">${name}</span>
+      <div class="ref-person-tools">
+        <select class="ref-status" data-ref-status aria-label="${name}的推荐信状态" data-submitted="${person.submitted}">
+          <option value="pending"${person.submitted ? "" : " selected"}>推荐人未提交</option>
+          <option value="submitted"${person.submitted ? " selected" : ""}>推荐人已提交</option>
+        </select>
+        <button type="button" class="text-btn" data-action="rename-recommender" aria-label="修改${name}的姓名">改名</button>
+        <button type="button" class="text-btn ref-delete" data-action="delete-recommender" aria-label="删除推荐人${name}">删除</button>
+      </div></li>`;
+  }).join("");
+  return `<div class="ref-project-head">
+    <h4>${esc(program.name)}</h4>
+    ${people.length ? `<span class="ref-project-progress">已提交 ${submitted}/${people.length}</span>` : ""}
+    <button class="text-btn ref-add" type="button" data-action="add-recommender">添加推荐人</button>
+  </div>${entries ? `<ul class="ref-people">${entries}</ul>` : ""}`;
+}
+
+function recommendationPanel(school) {
+  if (!school.programs.length) return `<p class="ref-empty">请先在看板为这所学校添加专业，再登记推荐人。</p>`;
+  const programs = recommendationPrograms(school);
+  if (!programs.length) return `<p class="ref-empty">暂无已提交的专业。专业在看板中标记为「已提交」「已录取」或「未录取」后，会显示在这里。</p>`;
+  return programs.map(program => `<section class="ref-project" id="ref-project-${esc(program.id)}" data-program="${esc(program.id)}" aria-label="${esc(program.name)}的推荐信">${recommendationProjectContents(program)}</section>`).join("");
+}
+
+function schoolRecommendationsRow(country,school) {
+  const id = esc(school.id);
+  const name = esc(school.nameZh || school.nameEn || "未命名学校");
+  const expanded = openRecommendationSchools.has(school.id);
+  return `<li class="checklist-row${hi(school.highlight) ? " highlighted" : ""}" style="${highlightVars(school.highlight)}" data-ref-school="${id}" data-country="${esc(country.id)}">
+    <div class="checklist-name"><strong>${name}</strong>${school.nameEn && school.nameZh && school.nameEn !== school.nameZh ? `<small>${esc(school.nameEn)}</small>` : ""}</div>
+    <div class="ref-school-tools"><button type="button" class="ref-toggle" data-action="toggle-recommendations" aria-expanded="${expanded}" aria-controls="ref-panel-${id}">${schoolReferencesLabel(school)}</button>${highlightButton("school",country.id,school.id,"",school.highlight)}${schoolStatusControl(country,school)}</div>
+    <div class="ref-panel" id="ref-panel-${id}" role="group" aria-label="${name}的推荐信"${expanded ? "" : " hidden"}>${expanded ? recommendationPanel(school) : ""}</div>
+  </li>`;
+}
+
+function refreshRecommendationProject(school,program,personId) {
+  const section = document.getElementById(`ref-project-${program.id}`);
+  if (!section) return;
+  section.innerHTML = recommendationProjectContents(program);
+  section.closest(".checklist-row").querySelector(".ref-toggle").textContent = schoolReferencesLabel(school);
+  const personRow = Array.from(section.querySelectorAll("[data-ref-id]")).find(row => row.dataset.refId === personId);
+  const next = personRow?.querySelector("[data-ref-status]") || section.querySelector(".ref-add");
+  next?.focus({preventScroll:true});
+}
+
+function toggleSchoolRecommendations(button) {
+  const row = button.closest("[data-ref-school]");
+  const school = findSchool(row.dataset.country,row.dataset.refSchool);
+  if (!school) return;
+  const expanded = !openRecommendationSchools.has(school.id);
+  const panel = document.getElementById(button.getAttribute("aria-controls"));
+  if (expanded) openRecommendationSchools.add(school.id);
+  else openRecommendationSchools.delete(school.id);
+  panel.innerHTML = expanded ? recommendationPanel(school) : "";
+  panel.hidden = !expanded;
+  button.setAttribute("aria-expanded",String(expanded));
+}
+
+function recommendationContext(control) {
+  const row = control.closest("[data-ref-school]");
+  const section = control.closest(".ref-project");
+  if (!isChecklistMode() || !row || !section) return null;
+  const countryId = row.dataset.country;
+  const schoolId = row.dataset.refSchool;
+  const programId = section.dataset.program;
+  const school = findSchool(countryId,schoolId);
+  const program = findProgram(countryId,schoolId,programId);
+  if (!school || !program) return null;
+  const personId = control.closest("[data-ref-id]")?.dataset.refId;
+  const person = programRecommenders(program).find(record => record.id === personId);
+  return {countryId,schoolId,programId,school,program,person};
+}
+
+async function handleRecommenderAction(button) {
+  const context = recommendationContext(button);
+  if (!context) return;
+  const {countryId,schoolId,programId,school,program,person} = context;
+  const action = button.dataset.action;
+  if (action !== "add-recommender" && !person) return;
+  if (action === "delete-recommender") {
+    if (!await requestConfirmation(`从「${program.name}」删除推荐人「${person.name}」？`)) {
+      button.focus({preventScroll:true});
+      return;
+    }
+    if (removeProgramRecommender(program,person.id)) {
+      save();
+      refreshRecommendationProject(school,program);
+    }
+    return;
+  }
+  openModal("recommender",{countryId,schoolId,programId,personId:person?.id,trigger:button});
+}
+
+function saveRecommenderModal() {
+  if (state.modal?.type !== "recommender" || !isChecklistMode()) return;
+  const {countryId,schoolId,programId,personId} = state.modal.data;
+  const school = findSchool(countryId,schoolId);
+  const program = findProgram(countryId,schoolId,programId);
+  if (!school || !program) { closeModal(); return }
+  const input = document.getElementById("m-recommender-name");
+  const name = input.value.trim();
+  if (!name) { input.focus(); toast("请填写推荐人姓名"); return }
+  let focusId = personId;
+  let changed;
+  if (personId) {
+    changed = renameProgramRecommender(program,personId,name);
+  } else {
+    const person = addProgramRecommender(program,name);
+    if (!person) return;
+    changed = true;
+    focusId = person.id;
+  }
+  closeModal();
+  if (changed) {
+    save();
+    refreshRecommendationProject(school,program,focusId);
+  }
+}
+
+function changeRecommenderStatus(control) {
+  const context = recommendationContext(control);
+  if (!context?.person || !["pending","submitted"].includes(control.value)) return;
+  const {school,program,person} = context;
+  if (setRecommenderSubmitted(program,person.id,control.value === "submitted")) {
+    save();
+    refreshRecommendationProject(school,program,person.id);
+  }
+}
+
+function schoolChecklist(){
+  const groups=schoolChecklistGroups(),total=groups.reduce((n,g)=>n+g.schools.length,0),folds=checklistCollapsedCountries();
+  const contents=groups.map(({country:c,schools})=>{
+    const id=esc(c.id),open=!folds.has(c.id),bodyAttrs=`id="checklist-schools-${id}"${open?"":" hidden"}`;
+    const rows=schools.length?`<ul class="checklist-rows" ${bodyAttrs}>${schools.map(s=>schoolRecommendationsRow(c,s)).join("")}</ul>`:`<p class="checklist-empty" ${bodyAttrs}>暂无学校</p>`;
+    return `<section class="checklist-country" data-checklist-country="${id}" aria-labelledby="checklist-country-${id}">
+      <header class="checklist-country-heading"><h3><button class="checklist-country-toggle" type="button" data-action="toggle-checklist-country" data-country="${id}" aria-expanded="${open}" aria-controls="checklist-schools-${id}" aria-labelledby="checklist-country-${id}" aria-describedby="checklist-count-${id}"><span class="checklist-code" aria-hidden="true">${esc(c.code)}</span><span id="checklist-country-${id}" class="checklist-country-name">${esc(c.name)}</span><span class="checklist-school-count" id="checklist-count-${id}">${schools.length} 所学校</span></button></h3></header>
+      ${rows}</section>`;
+  }).join("");
+  return `<section class="school-checklist" aria-labelledby="checklist-title"><div class="section-title"><div class="checklist-heading-tools"><h2 id="checklist-title">学校清单</h2><button class="checklist-fold-all" type="button" data-action="open-accounts">申请账户</button>${groups.length?`<button class="checklist-fold-all" type="button" data-action="toggle-all-checklist-countries">${checklistBulkLabel(groups.some(({country})=>!folds.has(country.id)))}</button>`:""}</div><span class="checklist-count">${groups.length} 个国家 / 地区 · ${total} 所学校</span></div>${contents||`<div class="empty-box">${state.countries.length?"没有符合当前搜索或状态的学校。":"暂无国家或学校。"}</div>`}</section>`;
+}
+let boardFilters=null;
+function switchViewMode(mode){
+  if(!["board","list"].includes(mode)||mode===state.viewMode)return;
+  if(mode==="list"){
+    boardFilters={query:state.query,status:state.status,statusScope:state.statusScope};
+    state.query="";state.status="";state.statusScope="";
+  }else{
+    Object.assign(state,boardFilters||{query:"",status:"",statusScope:""});boardFilters=null;openRecommendationSchools.clear();
+  }
+  state.viewMode=mode;state.drawer=null;state.programDrawer=null;
+  activeRichNoteEditor=null;activeRichNoteRange=null;render();
+}
+function countryView(){
+  const c=findCountry(state.countryId)||state.countries[0];
+  if(!c)return `<div class="empty-box">还没有国家。点击右上角“添加国家”。</div>`;
+  const schools=visibleSchools(c);
+  return `<section class="country-view">
+    <div class="view-title">
+      <div class="crumb"><button class="back" data-action="home">←</button><h2><span style="color:${esc(c.accent)}">${esc(c.code)}</span> ${esc(c.name)} <span class="muted">${c.schools.length} 所学校 · ${allPrograms([c]).length} 个专业</span></h2></div>
+      <div class="actions"><button class="btn primary" data-action="add-school" data-country="${c.id}">添加学校</button><button class="btn" data-action="edit-country" data-country="${c.id}">编辑国家</button></div>
+    </div>
+    ${countryBoard(c,schools)}
+  </section>`;
+}
+function countryBoard(c,schools){
+  if(!c.schools.length)return `<div class="empty-box">还没有学校。点击“添加学校”开始记录。</div>`;
+  if(!schools.length)return `<div class="empty-box">没有匹配学校或专业。</div>`;
+  return `<div class="school-grid">${schools.map(s=>schoolCard(c,s)).join("")}</div>`;
+}
+function schoolProgress(c,s){
+ if(!s.programs.length)return '<span class="muted">尚未添加专业</span>';
+ const cs=counts(s.programs);
+ return `<span class="school-count">${s.programs.length} 个专业</span>${STATUS.filter(x=>cs[x[0]]).map(x=>`<button class="pill" style="color:${x[2]};background:${x[3]}" data-action="filter-school-programs" data-country="${c.id}" data-school="${s.id}" data-next-status="${x[0]}">${x[1]} ${cs[x[0]]}</button>`).join("")}`;
+}
+function schoolCard(c,s){
+ const ps=visiblePrograms(s),open=state.expandedSchoolId===s.id,h=hi(s.highlight);
+ return `<article class="school-card ${s.programs.length?"":"empty-school"} ${open?"expanded":""} ${h?"highlighted":""}" data-drag-sort="school" data-country="${c.id}" data-school="${s.id}" style="${highlightVars(s.highlight)}"><div class="school-head"><div class="school-heading"><button class="school-link school-name" data-action="toggle-school-inline" data-country="${c.id}" data-school="${s.id}" aria-expanded="${open}"><strong>${esc(s.nameZh)}</strong><span>${esc(s.nameEn)}</span></button><div class="school-progress"><label class="school-status-label"><span>学校状态</span>${schoolStatusControl(c,s)}</label>${schoolProgress(c,s)}</div></div><div class="row-actions"><button class="icon-btn" title="${open?"收起":"展开"}" data-action="toggle-school-inline" data-country="${c.id}" data-school="${s.id}">${open?"▴":"▾"}</button>${highlightButton("school",c.id,s.id,"",s.highlight)}<button class="icon-btn" title="编辑学校" data-action="edit-school" data-country="${c.id}" data-school="${s.id}">✎</button><button class="icon-btn danger" title="删除学校" data-action="delete-school" data-country="${c.id}" data-school="${s.id}">×</button></div></div>${open?`<div class="school-body">${schoolInlinePanel(c,s,ps)}</div>`:""}</article>`;
+}
+const SCHOOL_PANELS=[['info','学校资料'],['apply','How to apply'],['links','Link Lists']];
+function jumpIcon(){return `<svg class="jump-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>`}
+function schoolInlinePanel(c,s,ps){
+ const site=href(s.website),sameSchool=state.drawer?.countryId===c.id&&state.drawer?.schoolId===s.id;
+ const buttons=SCHOOL_PANELS.map(([section,label])=>{const active=sameSchool&&state.drawer.section===section;return `<button class="inline-action-btn ${active?"active":""}" data-action="toggle-school-${section}" data-country="${c.id}" data-school="${s.id}" aria-expanded="${active}">${label}${active?" ✓":""}</button>`}).join('');
+ return `<div class="inline-school-panel"><div class="inline-school-top"><div><strong>专业列表</strong><p class="hint">${state.status||state.query?`当前显示 ${ps.length} / ${s.programs.length} 个专业`:"点击查看详情，上下拖动卡片排序；触屏请长按后拖动"}</p></div><div class="inline-tools">${buttons}<a class="inline-action-btn school-quick-link" data-school="${s.id}" ${site?`href="${esc(site)}"`:"hidden"} target="_blank" rel="noopener" title="打开学校官网">官网 ${jumpIcon()}</a><button class="inline-action-btn primary" data-action="add-program" data-country="${c.id}" data-school="${s.id}">添加专业</button></div></div><div class="program-area">${ps.length?`<div class="program-fold-list">${ps.map(p=>programFoldCard(c,s,p)).join("")}</div>`:`<div class="empty-box">${s.programs.length?"没有符合筛选的专业，可清除顶部筛选查看全部。":"暂无专业。点击“添加专业”开始记录。"}</div>`}</div></div>`;
+}
+function statusOptions(value){return STATUS.map(([id,text])=>`<option value="${id}"${id===value?" selected":""}>${text}</option>`).join("")}
+function schoolStatusControl(c,s){
+ const id=schoolStatus(s),color=st(id);
+ return `<select class="quick-status-select school-status-select" data-school-status data-country="${esc(c.id)}" data-school="${esc(s.id)}" aria-label="${esc(s.nameZh||s.nameEn)}的学校状态" style="--c:${color[2]};--b:${color[3]}">${statusOptions(id)}</select>`;
+}
+function programStatusControl(c,s,p){
+ const id=statusId(p.status),color=st(id);
+ return `<select class="quick-status-select program-status" data-program-status data-country="${esc(c.id)}" data-school="${esc(s.id)}" data-program="${esc(p.id)}" aria-label="${esc(p.name)}的专业状态" style="--c:${color[2]};--b:${color[3]}">${statusOptions(id)}</select>`;
+}
+function statusSelect(p){
+  const s=st(p.status);
+  return `<select class="field status-select" data-field="status" style="--c:${s[2]};--b:${s[3]}">${STATUS.map(o=>`<option value="${o[0]}" ${statusId(p.status)===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`;
+}
+function noteKey(d){return [d.country,d.school,d.program?"program/"+d.program:d.noteKind==="apply"?"apply":"school"].join("/")}
+function schoolApplyNote(s,create=false){
+ if(!s.howToApply&&create)s.howToApply={note:"",noteHtml:"",noteImages:[]};
+ return s.howToApply||{note:"",noteHtml:"",noteImages:[]};
+}
+function schoolNoteEditor(c,s){return noteEditor(c,s,null)}
+function programNoteEditor(c,s,p){return noteEditor(c,s,p)}
+function noteEditor(c,s,p,scope=p?"program":"school"){
+ const obj=scope==="apply"?schoolApplyNote(s):p||s,pid=p?.id||"";
+ const title=scope==="apply"?"How to apply":p?"项目要求与笔记":"学校公共要求与笔记";
+ const placeholder=scope==="apply"?"在这里自由记录文字、链接或截图…":p?"记录项目要求、截图和自己的判断…":"记录学校公共要求、材料清单和参考链接…";
+ const attrs=`data-country="${c.id}" data-school="${s.id}" data-note-kind="${scope}"${pid?` data-program="${pid}"`:""}`;
+ return `<div class="label full rich-note-wrap" data-note-scope="${scope}" ${attrs}><div class="note-heading"><strong>${title}</strong><button class="text-btn" data-action="toggle-note-edit" ${attrs}>编辑笔记</button></div><div class="rich-note-toolbar" hidden>${richNoteToolbar(c.id,s.id,pid,scope)}</div><div class="rich-note-editor reading" contenteditable="false" data-placeholder="${placeholder}" data-note-editor="${scope}" ${attrs}>${getNoteHtml(obj)}</div><p class="hint note-edit-hint" hidden>支持 Ctrl+V 粘贴截图；图片等比缩放。修改自动保存。</p></div>`;
+}
+function richNoteToolbar(cid,sid,pid,scope=pid?"program":"school"){
+ const attrs=`data-country="${cid}" data-school="${sid}" data-note-kind="${scope}"${pid?` data-program="${pid}"`:""}`;
+ const btn=(action,label,title=label)=>`<button class="rich-note-chip" data-action="${action}" ${attrs} title="${title}">${label}</button>`;
+ return `<div class="rich-note-format">${btn("rich-note-bold","<b>B</b>","加粗")}${btn("rich-note-italic","<i>I</i>","斜体")}${btn("rich-note-underline","<u>U</u>","下划线")}<select class="note-format-select" data-note-format="block" ${attrs} aria-label="段落样式"><option value="p">正文</option><option value="h3">小标题</option></select>${btn("rich-note-list","• 列表","项目符号列表")}${btn("rich-note-numbered","1. 列表","编号列表")}${btn("rich-note-link","链接")}${btn("rich-note-highlight","重点")}${btn("rich-note-undo","↶","撤销")}${btn("rich-note-redo","↷","重做")}<select class="note-format-select" data-note-format="fontSize" ${attrs} aria-label="字号"><option value="">字号</option>${[13,16,20,24,30].map(n=>`<option value="${n}px">${n}</option>`).join("")}</select><select class="note-format-select" data-note-format="color" ${attrs} aria-label="文字颜色"><option value="">颜色</option><option value="#171a21">黑色</option><option value="#dc2626">红色</option><option value="#2563eb">蓝色</option><option value="#16a34a">绿色</option></select>${btn("insert-note-image","插入截图")}</div>`;
+}
+function noteHtmlFromText(text){
+  const value=String(text||"").replace(/\r\n/g,"\n").trim();
+  if(!value)return "";
+  return value.split(/\n{2,}/).map(part=>`<p>${esc(part).replace(/\n/g,"<br>")}</p>`).join("");
+}
+function legacyNoteToHtml(obj){
+  const parts=[];
+  if(obj.note)parts.push(noteHtmlFromText(obj.note));
+  if(Array.isArray(obj.noteImages)){
+    obj.noteImages.forEach(img=>{
+      if(img?.src)parts.push(`<figure class="rich-note-image" contenteditable="false" data-image-id="${esc(img.id||"img-"+uid())}"><img src="${esc(img.src)}" alt="${esc(img.name||"截图")}"></figure>`);
+    });
+  }
+  return parts.length?sanitizeNoteHtml(parts.join("")):"";
+}
+const decoratedNotes=new WeakMap();
+function getNoteHtml(obj){
+  if(!obj.noteHtml)return decorateNoteHtml(legacyNoteToHtml(obj));
+  const cached=decoratedNotes.get(obj);
+  if(cached?.source===obj.noteHtml)return cached.html;
+  const html=decorateNoteHtml(obj.noteHtml);
+  decoratedNotes.set(obj,{source:obj.noteHtml,html});
+  return html;
+}
+function sanitizeNoteHtml(html){
+  const t=document.createElement("template");
+  t.innerHTML=String(html||"");
+  t.content.querySelectorAll("script,style,iframe,object,embed,link,meta,form,input,textarea,select,button,.rich-note-image-actions,.rich-note-resize").forEach(n=>n.remove());
+  const allowed=new Set(["P","DIV","BR","STRONG","B","EM","I","U","UL","OL","LI","FIGURE","IMG","SPAN","A","H2","H3","H4","BLOCKQUOTE","TABLE","THEAD","TBODY","TFOOT","TR","TH","TD","CAPTION","MARK"]);
+  const clean=parent=>{
+    [...parent.childNodes].forEach(node=>{
+      if(node.nodeType===1)clean(node);
+      if(node.nodeType!==1)return;
+      if(!allowed.has(node.tagName)){
+        while(node.firstChild)node.parentNode.insertBefore(node.firstChild,node);
+        node.remove();
+        return;
+      }
+      const imageSrc=node.tagName==="IMG"?(node.getAttribute("src")||""):"";
+      const anchorHref=node.tagName==="A"?node.getAttribute("href"):"";
+      const cellSpan=["TD","TH"].includes(node.tagName)?[node.getAttribute("colspan"),node.getAttribute("rowspan")]:null;
+      const imageAlt=node.tagName==="IMG"?(node.getAttribute("alt")||"截图"):"";
+      const figureId=node.tagName==="FIGURE"?(node.dataset.imageId||node.getAttribute("data-image-id")||"img-"+uid()):"";
+      const figureWidth=node.tagName==="FIGURE"?(node.dataset.width||node.getAttribute("data-width")||""):"";
+      const spanColor=node.tagName==="SPAN"?node.style.color:"";
+      const spanSize=node.tagName==="SPAN"?node.style.fontSize:"";
+      const spanFamily=node.tagName==="SPAN"?node.style.fontFamily:"";
+      [...node.attributes].forEach(attr=>node.removeAttribute(attr.name));
+      if(node.tagName==="A"&&/^(https?:\/\/|mailto:)/i.test(anchorHref||"")){node.setAttribute("href",anchorHref);node.setAttribute("target","_blank");node.setAttribute("rel","noopener noreferrer")}
+      if(cellSpan) ["colspan","rowspan"].forEach((key,i)=>{if(/^[1-9]\d?$/.test(cellSpan[i]||""))node.setAttribute(key,cellSpan[i])});
+      if(node.tagName==="FIGURE"){
+        node.className="rich-note-image";
+        node.setAttribute("contenteditable","false");
+        node.dataset.imageId=figureId;
+        if(/^\d+(\.\d+)?(px|%)$/.test(figureWidth))node.dataset.width=figureWidth;
+      }
+      if(node.tagName==="IMG"){
+        if(!/^data:image\/(png|jpe?g|webp);base64,/i.test(imageSrc)){node.remove();return}
+        node.setAttribute("src",imageSrc);
+        node.setAttribute("alt",imageAlt);
+      }
+      if(node.tagName==="SPAN"){
+        if(/^#[0-9a-f]{3,8}$/i.test(spanColor)||/^rgb(a)?\(/i.test(spanColor))node.style.color=spanColor;
+        if(/^\d+(\.\d+)?px$/.test(spanSize))node.style.fontSize=spanSize;
+        if(spanFamily&&spanFamily.length<80)node.style.fontFamily=spanFamily;
+        if(!node.getAttribute("style"))node.removeAttribute("style");
+      }
+    });
+  };
+  clean(t.content);
+  return t.innerHTML;
+}
+function decorateNoteHtml(html){
+  const t=document.createElement("template");
+  t.innerHTML=sanitizeNoteHtml(html);
+  t.content.querySelectorAll("figure.rich-note-image").forEach(fig=>{
+    fig.setAttribute("contenteditable","false");
+    if(!fig.dataset.imageId)fig.dataset.imageId="img-"+uid();
+    if(!fig.dataset.width)fig.dataset.width="100%";
+    if(fig.dataset.width&&/^\d+(\.\d+)?(px|%)$/.test(fig.dataset.width)){
+      fig.style.width=fig.dataset.width;
+      const decoratedImg=fig.querySelector("img");
+      if(decoratedImg)decoratedImg.style.width="100%";
+    }
+    fig.querySelectorAll(".rich-note-image-actions,.rich-note-resize").forEach(n=>n.remove());
+    const img=fig.querySelector("img");
+    if(!img)return;
+    const actions=document.createElement("div");
+    actions.className="rich-note-image-actions";
+    actions.innerHTML=imageTools();
+    const handle=document.createElement("span");
+    handle.className="rich-note-resize";
+    handle.dataset.action="resize-rich-note-image";
+    handle.title="拖动调整图片大小";
+    fig.appendChild(actions);
+    fig.appendChild(handle);
+  });
+  return t.innerHTML;
+}
+function openingLabel(p){
+ if(!p.openDate)return "开放时间待填写";
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(p.openDate))return "开放："+p.openDate;
+ const today=new Date(),date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+ return (p.openDate>date?"尚未开放 · ":"已到开放日期 · ")+p.openDate;
+}
+function legacyProgramNote(p){
+ const id=p.legacyStatus||(!STATUS.some(s=>s[0]===p.status)&&p.status!=="waiting"?p.status:"");
+ return id&&LEGACY_STATUS[id]?`<p class="hint legacy-note">旧版状态记录：${esc(LEGACY_STATUS[id])}（保留原记录）</p>`:"";
+}
+function programMeta(p){return [p.duration&&"学制："+p.duration,(p.tuition||p.appFee)&&"费用："+(p.tuition||p.appFee),p.deadline&&"截止/轮次："+p.deadline].filter(Boolean).join(" · ")}
+function programFoldCard(c,s,p){
+ const sx=st(p.status),open=state.programDrawer?.programId===p.id,h=hi(p.highlight);
+ return `<article class="program-fold ${open?"expanded":""} ${h?"highlighted":""}" data-drag-sort="program" data-country="${c.id}" data-school="${s.id}" data-program="${p.id}" style="--c:${sx[2]};--b:${sx[3]};${highlightVars(p.highlight)}"><div class="program-fold-head"><button class="program-fold-title" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" data-action="toggle-program-inline" data-country="${c.id}" data-school="${s.id}" data-program="${p.id}" aria-expanded="${open}" aria-controls="programDrawer"><strong>${esc(p.name||"未命名专业")}</strong></button><div class="program-fold-actions">${programStatusControl(c,s,p)}<a class="icon-btn program-quick-link" data-program="${p.id}" ${p.link?`href="${esc(href(p.link))}"`:"hidden"} target="_blank" rel="noopener" title="打开项目页面" aria-label="打开项目页面">${jumpIcon()}</a>${highlightButton("program",c.id,s.id,p.id,p.highlight)}<button class="icon-btn" title="${open?"关闭专业详情":"打开专业详情"}" data-action="toggle-program-inline" data-country="${c.id}" data-school="${s.id}" data-program="${p.id}" aria-expanded="${open}" aria-controls="programDrawer">${open?"‹":"›"}</button><button class="icon-btn danger" title="删除专业" data-action="delete-program">×</button></div></div></article>`;
+}
+function programCard(c,s,p){
+ const sx=st(p.status);
+ return `<div class="program-card" data-country="${c.id}" data-school="${s.id}" data-program="${p.id}" style="--c:${sx[2]};--b:${sx[3]}"><div class="program-detail-heading"><span>专业信息</span><button class="text-btn" data-action="rename-program" data-country="${c.id}" data-school="${s.id}" data-program="${p.id}">修改名称</button></div><div class="field-grid"><label class="label">申请状态${statusSelect(p)}</label><label class="label">截止 / 轮次<input class="field" data-field="deadline" value="${esc(p.deadline)}" placeholder="日期、轮次或补充说明"></label><label class="label">学制<input class="field" data-field="duration" value="${esc(p.duration)}"></label><label class="label">费用<input class="field" data-field="tuition" value="${esc(p.tuition)}"></label>${p.appFee?`<label class="label">申请费<input class="field" data-field="appFee" value="${esc(p.appFee)}"></label>`:""}<label class="label">项目链接<span class="row-actions"><input class="field" data-field="link" value="${esc(p.link)}"><a class="link-btn program-website" ${p.link?`href="${esc(href(p.link))}"`:"hidden"} target="_blank" rel="noopener" title="打开项目页面" aria-label="打开项目页面">${jumpIcon()}</a></span></label>${legacyProgramNote(p)}${programNoteEditor(c,s,p)}</div></div>`;
+}
+ function captureEditors(){return Array.from(document.querySelectorAll('.rich-note-editor[contenteditable="true"]')).map(editor=>({key:noteKey(editor.dataset),editor,scroll:editor.scrollTop}))}
+function restoreEditors(open){document.querySelectorAll('.rich-note-editor').forEach(editor=>{const found=open.find(x=>x.key===noteKey(editor.dataset));if(found&&found.editor!==editor){setNoteEditing(editor,true);editor.scrollTop=found.scroll}})}
+// Keep unchanged sidebars mounted so list updates preserve text selection and image DOM.
+const panelSnapshots=new WeakMap();
+function noteParts(note){return [note?.noteHtml,note?.note,note?.noteImages]}
+function schoolPanelParts(){
+ const d=state.drawer,c=d&&findCountry(d.countryId),s=d&&findSchool(d.countryId,d.schoolId);
+ if(!s)return [];
+ const parts=[c,s,c.name,s.nameZh,s.nameEn,d.section];
+ if(d.section==='links')return [...parts,...(s.linkLists||[]).flatMap(link=>[link.id,link.label,link.url,link.highlight])];
+ if(d.section==='apply')return [...parts,...noteParts(s.howToApply)];
+ return [...parts,s.website,s.status,...noteParts(s)];
+}
+function programPanelParts(){
+ const d=state.programDrawer,c=d&&findCountry(d.countryId),s=d&&findSchool(d.countryId,d.schoolId),p=d&&findProgram(d.countryId,d.schoolId,d.programId);
+ return p&&s?[c,s,p,s.nameZh,s.nameEn,p.name,p.status,p.deadline,p.duration,p.tuition,p.appFee,p.link,p.legacyStatus,...noteParts(p)]:[];
+}
+function unchangedPanel(panel,parts){
+ const previous=panelSnapshots.get(panel);
+ if(previous&&previous.length===parts.length&&previous.every((value,i)=>value===parts[i]))return true;
+ panelSnapshots.set(panel,parts);return false;
+}
+function rememberEditedPanel(element){
+ const panel=element.closest('#drawer,#programDrawer');
+ if(panel)panelSnapshots.set(panel,panel.id==='drawer'?schoolPanelParts():programPanelParts());
+}
+function render(){
+ const open=captureEditors(),drawerScroll=$("#drawer").scrollTop,programScroll=$("#programDrawer").scrollTop;
+ renderSummary();renderStatusBar();
+ const checklist=isChecklistMode();
+ $("#view").innerHTML=checklist?schoolChecklist():state.screen==="country"?countryView():homeBoard();
+ const search=$("#search");search.value=state.query;
+ search.placeholder=checklist?"搜索国家或学校名称":"搜索国家、学校或专业";search.setAttribute("aria-label",search.placeholder);
+ $("#scopeText").textContent=checklist?"全部国家 / 地区":state.screen==="country"?(findCountry(state.countryId)?.name||""):"全局";
+ document.querySelectorAll("[data-view-mode]").forEach(b=>{const on=b.dataset.viewMode===state.viewMode;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});
+ renderModal();renderDrawer();renderProgramDrawer();restoreEditors(open);$("#drawer").scrollTop=drawerScroll;$("#programDrawer").scrollTop=programScroll;
+}
+function keepProgramContext(countryId,schoolId){
+ if(state.programDrawer&&(state.programDrawer.countryId!==countryId||state.programDrawer.schoolId!==schoolId))state.programDrawer=null;
+}
+function revealPanel(selector){if(window.innerWidth<700)$(selector).scrollIntoView({block:'start',behavior:'smooth'})}
+function openDrawer(countryId,schoolId,section="info"){
+ const open=captureEditors(),previousProgram=state.programDrawer;keepProgramContext(countryId,schoolId);state.drawer={countryId,schoolId,section};renderDrawer();if(previousProgram!==state.programDrawer)renderProgramDrawer();restoreEditors(open);$("#drawer").scrollTop=0;revealPanel('#drawer');
+}
+function closeDrawer(){state.drawer=null;renderDrawer()}
+function toggleProgramDrawer(countryId,schoolId,programId){
+ if(!findProgram(countryId,schoolId,programId))return;
+ const listAlreadyOpen=state.expandedSchoolId===schoolId;
+ const open=captureEditors(),schoolScroll=$('#drawer').scrollTop;
+ const closing=state.programDrawer?.programId===programId;
+ state.programDrawer=closing?null:{countryId,schoolId,programId};
+ state.expandedSchoolId=schoolId;
+ if(!closing&&state.drawer)state.drawer={...state.drawer,countryId,schoolId};
+ if(listAlreadyOpen){renderDrawer();renderProgramDrawer();restoreEditors(open);$('#drawer').scrollTop=schoolScroll}
+ else render();
+ if(!closing){$('#programDrawer').scrollTop=0;revealPanel('#programDrawer')}
+}
+function closeProgramDrawer(){state.programDrawer=null;renderProgramDrawer()}
+function renderProgramDrawer(){
+ const d=state.programDrawer,c=d&&findCountry(d.countryId),s=d&&findSchool(d.countryId,d.schoolId),p=d&&findProgram(d.countryId,d.schoolId,d.programId),panel=$('#programDrawer');
+ if(!p||!s||!c)state.programDrawer=null;
+ document.body.classList.toggle('program-panel-open',!!p);
+ document.querySelectorAll('[data-action="toggle-program-inline"]').forEach(b=>{const active=!!p&&b.dataset.program===p.id;b.setAttribute('aria-expanded',String(active));if(b.classList.contains('icon-btn')){b.textContent=active?'‹':'›';b.title=active?'关闭专业详情':'打开专业详情'}b.closest('.program-fold')?.classList.toggle('expanded',active)});
+ panel.classList.toggle('show',!!p);if(!p){panelSnapshots.delete(panel);panel.innerHTML='';return}
+ if(unchangedPanel(panel,programPanelParts()))return;
+ panel.innerHTML=`<div class="drawer-head"><div class="drawer-title"><span class="panel-eyebrow">专业详情 · <span class="program-school-name">${esc(s.nameZh||s.nameEn)}</span></span><strong>${esc(p.name||"未命名专业")}</strong></div><button class="icon-btn" data-action="close-program-drawer" title="关闭专业详情">×</button></div><div class="drawer-body">${programCard(c,s,p)}</div>`;
+}
+function syncDrawerButtons(){
+ SCHOOL_PANELS.forEach(([section,label])=>document.querySelectorAll(`[data-action="toggle-school-${section}"]`).forEach(b=>{
+  const active=state.drawer?.countryId===b.dataset.country&&state.drawer?.schoolId===b.dataset.school&&state.drawer.section===section;
+  b.classList.toggle('active',!!active);b.textContent=label+(active?' ✓':'');b.setAttribute('aria-expanded',String(!!active));
+ }));
+}
+function linkUrl(value){
+ const input=value.trim();
+ if(!input||/\s/.test(input)||(/^[a-z][a-z0-9+.-]*:/i.test(input)&&!/^https?:\/\//i.test(input)))return '';
+ try{const url=new URL(/^https?:\/\//i.test(input)?input:'https://'+input);return ['http:','https:'].includes(url.protocol)&&url.hostname?url.href:''}catch{return ''}
+}
+function schoolLinkRow(c,s,link){
+ const attrs=`data-country="${esc(c.id)}" data-school="${esc(s.id)}" data-link-id="${esc(link.id)}"`;
+ return `<li class="school-link-item${hi(link.highlight)?" highlighted":""}" data-drag-sort="link" ${attrs} tabindex="0" aria-label="${esc(link.label)}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" style="${highlightVars(link.highlight)}">
+   <input class="link-row-label" aria-label="链接备注" readonly size="${Math.max(1,Math.min(120,link.label.length))}" value="${esc(link.label)}">
+   <div class="link-row-tools">${highlightButton("link",c.id,s.id,link.id,link.highlight)}</div>
+   <input class="link-row-url" aria-label="链接网址" readonly size="${Math.max(1,Math.min(120,link.url.length))}" value="${esc(link.url)}">
+   <div class="link-item-actions"><a class="icon-btn saved-school-link" href="${esc(linkUrl(link.url))}" target="_blank" rel="noopener noreferrer" aria-label="打开链接">${jumpIcon()}</a><button class="icon-btn" aria-label="编辑链接" data-action="edit-school-link" ${attrs}>✎</button><button class="icon-btn danger" aria-label="删除链接" data-action="delete-school-link" ${attrs}>×</button></div>
+ </li>`;
+}
+function schoolLinks(c,s){
+ const links=s.linkLists||[];
+ return `<div class="link-list-heading"><p class="panel-intro">拖动链接行的空白处排序，点击圆点切换高亮；拖选文字可查看完整内容。</p><button class="btn primary" data-action="add-school-link" data-country="${esc(c.id)}" data-school="${esc(s.id)}">添加链接</button></div>${links.length?`<ol class="school-links">${links.map(link=>schoolLinkRow(c,s,link)).join('')}</ol>`:`<div class="empty-box">还没有链接。点击“添加链接”，填写备注和网址。</div>`}`;
+}
+function saveSchoolLink(){
+ const {countryId,schoolId,linkId}=state.modal.data,s=findSchool(countryId,schoolId);if(!s)return;
+ const label=$('#m-link-label').value.trim(),url=linkUrl($('#m-link-url').value);
+ if(!label){toast('请填写链接备注');$('#m-link-label').focus();return}
+ if(!url){toast('请输入有效的 http 或 https 网址');$('#m-link-url').focus();return}
+ if(linkId){const link=s.linkLists?.find(x=>x.id===linkId);if(!link){toast('此链接已不存在');return}Object.assign(link,{label,url})}
+ else{if(!s.linkLists)s.linkLists=[];s.linkLists.push({id:'link-'+uid(),label,url})}
+ closeModal();save();render();toast(linkId?'已更新链接':'已添加链接');
+}
+function renderDrawer(){
+ const drawer=$("#drawer"),overlay=$("#drawerOverlay"),c=state.drawer?findCountry(state.drawer.countryId):null,s=c&&state.drawer?findSchool(c.id,state.drawer.schoolId):null;
+ syncDrawerButtons();
+ document.body.classList.toggle("school-panel-open",!!s);overlay.classList.remove("show");
+ if(!s){state.drawer=null;panelSnapshots.delete(drawer);drawer.classList.remove("show");drawer.innerHTML="";return}
+ if(unchangedPanel(drawer,schoolPanelParts()))return;
+ const apply=state.drawer.section==="apply",links=state.drawer.section==="links";
+ drawer.classList.toggle("apply-panel",apply);drawer.setAttribute("aria-label",apply?"How to apply":links?"Link Lists":"学校公共资料");
+ const content=links?schoolLinks(c,s):apply?`<p class="panel-intro">这所学校的自由记录空间，可同时查看和编辑左侧专业。</p>${noteEditor(c,s,null,"apply")}<p class="hint apply-storage-note">内容按普通笔记保存，未单独加密；导出备份也会包含这里的内容。</p>`:`<p class="panel-intro">在这里记录学校的通用要求，可同时查看和编辑专业资料。</p><div class="field-grid"><label class="label">中文名<input class="field" data-school-field="nameZh" data-country="${c.id}" data-school="${s.id}" value="${esc(s.nameZh)}"></label><label class="label">英文名<input class="field" data-school-field="nameEn" data-country="${c.id}" data-school="${s.id}" value="${esc(s.nameEn)}"></label><label class="label full">官网<span class="row-actions"><input class="field" data-school-field="website" data-country="${c.id}" data-school="${s.id}" value="${esc(s.website)}"><a class="link-btn school-website" ${s.website?`href="${esc(href(s.website))}"`:"hidden"} target="_blank" rel="noopener" aria-label="打开学校官网">${jumpIcon()}</a></span></label>${schoolNoteEditor(c,s)}</div>${s.status!=="undetermined"?`<details class="legacy-school"><summary>旧版学校状态记录</summary><p>${esc(LEGACY_STATUS[s.status]||s.status)}。当前学校状态可在学校卡片或清单中单独修改。</p></details>`:""}`;
+ drawer.innerHTML=`<div class="drawer-head"><div class="drawer-title"><span class="panel-eyebrow">学校资料 · ${esc(c.name)}</span><strong>${esc(s.nameZh)}</strong><span>${esc(s.nameEn)}</span></div><button class="icon-btn" data-action="close-drawer" title="关闭学校侧栏">×</button><div class="drawer-tabs" role="group" aria-label="学校侧栏内容">${SCHOOL_PANELS.map(([section,label])=>`<button data-action="switch-school-panel" data-country="${c.id}" data-school="${s.id}" data-section="${section}" aria-pressed="${state.drawer.section===section}">${label}</button>`).join('')}</div></div><div class="drawer-body">${content}</div>`;
+ drawer.classList.add("show");
+}
+function accountCopyIcon(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="13" height="13" rx="3"/><path d="M8 8V6a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-2"/></svg>`}
+function accountTrashIcon(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7M14 10v7"/></svg>`}
+function accountEyeIcon(shown=false){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>${shown?'<path d="m3 3 18 18"/>':""}</svg>`}
+function accountEditIcon(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M3 21l5-1L21 7a2.1 2.1 0 0 0-4-4L4 16l-1 5ZM4 16l4 4"/></svg>`}
+function updateAccountEye(button,shown){
+  button.innerHTML=accountEyeIcon(shown);
+  button.setAttribute("aria-pressed",String(shown));
+  button.setAttribute("aria-label",shown?"隐藏密码":"显示密码");
+}
+function accountManagerRows() {
+  const records = applicationAccounts();
+  if (!records.length) return `<p class="account-empty">还没有账户。点击「添加账户」开始记录。</p>`;
+  return `<div class="account-column-head" aria-hidden="true"><span>学校 / 平台</span><span>登录账号</span><span>密码</span><span>操作</span></div>` + records.map(account => {
+    const url = account.url ? linkUrl(account.url) : "";
+    return `<article class="account-card${hi(account.highlight)?" highlighted":""}" data-drag-sort="account" data-account-id="${esc(account.id)}" tabindex="0" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" aria-label="${esc(account.label)}" style="${highlightVars(account.highlight)}">
+      <input class="field account-name" readonly value="${esc(account.label)}" aria-label="学校或平台名称" autocomplete="off" spellcheck="false">
+      <div class="account-input-tools account-username-tools">
+        <input class="field account-username" readonly value="${esc(account.username)}" aria-label="${esc(account.label)}的登录账号" autocomplete="off" spellcheck="false">
+        <button type="button" class="icon-btn account-copy" data-action="copy-account-field" data-account-field="username" aria-label="复制账号">${accountCopyIcon()}</button>
+      </div>
+      <div class="account-input-tools account-password-tools">
+        <input class="field account-password" readonly type="${account.password ? "password" : "text"}" value="${account.password ? "••••••••" : ""}" placeholder="未填写" aria-label="${esc(account.label)}的密码" autocomplete="off">
+        <button type="button" class="icon-btn account-eye" data-action="toggle-account-password" aria-label="显示密码" aria-pressed="false"${account.password ? "" : " disabled"}>${accountEyeIcon()}</button>
+        <button type="button" class="icon-btn account-copy" data-action="copy-account-field" data-account-field="password" aria-label="复制密码"${account.password ? "" : " disabled"}>${accountCopyIcon()}</button>
+      </div>
+      <div class="account-row-tools">
+        ${highlightButton("account","","",account.id,account.highlight)}
+        ${url ? `<a class="icon-btn account-login" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="打开登录页面">${jumpIcon()}</a>` : ""}
+        <button type="button" class="icon-btn account-edit" data-action="edit-account" aria-label="编辑账户">${accountEditIcon()}</button>
+        <button type="button" class="icon-btn account-delete" data-action="delete-account" aria-label="删除账户">${accountTrashIcon()}</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function openApplicationAccounts(trigger) {
+  if (!isChecklistMode() || state.modal) return;
+  openModal("accounts",{scrollTop:0,trigger:trigger || $('[data-action="open-accounts"]')});
+}
+
+function accountManagerContext() {
+  if (state.modal?.type !== "accounts") return null;
+  state.modal.data.scrollTop = $("#modalMask .account-list")?.scrollTop || 0;
+  return state.modal.data;
+}
+
+function renderAccountManager() {
+  if (state.modal?.type !== "accounts") return;
+  const data = state.modal.data,mask = $("#modalMask");
+  const scroll = $("#modalMask .account-list")?.scrollTop ?? data.scrollTop ?? 0;
+  mask.innerHTML = `<div class="modal account-manager" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head"><h3 id="modalTitle">申请账户</h3><div class="account-head-tools"><button type="button" class="btn primary" data-action="add-account">添加账户</button><button type="button" class="icon-btn" data-action="close-modal" aria-label="关闭账户管理">×</button></div></div>
+    <p class="account-sort-hint">拖动学校名称右侧空白处排序，点击圆点高亮；长内容可在输入框内横向查看。</p>
+    <p class="account-storage-note">账号与密码保存在本机文件中，未加密。导出备份也会包含这些内容。</p>
+    <div class="account-list">${accountManagerRows()}</div>
+  </div>`;
+  mask.classList.add("show");
+  $("#modalMask .account-list").scrollTop = scroll;
+}
+
+function returnToAccountManager(focusId = "") {
+  const parent = state.modal?.data.parent;
+  if (!parent) return;
+  state.modal = {type:"accounts",data:parent};
+  renderModal();
+  const record = Array.from(document.querySelectorAll(".account-card")).find(card => card.dataset.accountId === focusId);
+  (record?.querySelector('[data-action="edit-account"]') || $('#modalMask [data-action="add-account"]'))?.focus({preventScroll:true});
+}
+
+function openApplicationAccountEditor(accountId) {
+  if (state.modal?.type !== "accounts") return;
+  if (accountId && !applicationAccounts().some(account => account.id === accountId)) return;
+  openModal("account-edit",{accountId,parent:accountManagerContext()});
+}
+
+function saveApplicationAccountEditor() {
+  if (state.modal?.type !== "account-edit") return;
+  const fields = {};
+  for (const key of ["label","username","password","url","note"]) fields[key] = $(`#account-${key}`).value;
+  if (!fields.label.trim()) { toast("请填写学校或平台名称"); $("#account-label").focus(); return }
+  if (!fields.username.trim()) { toast("请填写登录账号"); $("#account-username").focus(); return }
+  if (fields.url.trim() && !linkUrl(fields.url)) { toast("请填写有效的网页地址"); $("#account-url").focus(); return }
+  const id = state.modal.data.accountId;
+  let savedId = id;
+  if (id) {
+    if (!applicationAccounts().some(account => account.id === id)) { toast("这条账号已不存在"); return }
+    if (updateApplicationAccount(id,fields)) save();
+  } else {
+    const account = addApplicationAccount(fields);
+    if (!account) { toast("账号未保存，请检查填写内容"); return }
+    savedId = account.id; save();
+  }
+  returnToAccountManager(savedId);
+}
+
+function toggleApplicationPassword(button) {
+  const card = button.closest(".account-card");
+  const account = applicationAccounts().find(record => record.id === card?.dataset.accountId);
+  if (!account?.password) return;
+  const input = card.querySelector(".account-password"),show = input.type === "password";
+  input.type = show ? "text" : "password";
+  input.value = show ? account.password : "••••••••";
+  updateAccountEye(button,show);
+}
+
+async function copyApplicationAccountField(button) {
+  const card = button.closest(".account-card");
+  const account = applicationAccounts().find(record => record.id === card?.dataset.accountId);
+  const field = button.dataset.accountField;
+  if (!account || !["username","password"].includes(field)) return;
+  const value = account[field];
+  if (!value) return;
+  let copied = false;
+  try {
+    if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(value); copied = true }
+  } catch (_) {}
+  if (!copied) {
+    const temporary = document.createElement("textarea");
+    temporary.value = value; temporary.readOnly = true;
+    temporary.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0";
+    document.body.appendChild(temporary); temporary.select();
+    try { copied = document.execCommand("copy") } catch (_) {}
+    temporary.remove();
+    if (button.isConnected) button.focus({preventScroll:true});
+  }
+  toast(copied ? (field === "password" ? "已复制密码" : "已复制账号") : "复制未完成，请选中文字后复制");
+}
+
+function handleAccountModalKeys(event) {
+  if (!["accounts","account-edit","account-delete"].includes(state.modal?.type)) return false;
+  if (event.isComposing || event.keyCode === 229) return true;
+  if (state.modal.type === "accounts" && event.key === "Enter" && event.target.matches("input")) {
+    event.preventDefault(); return true;
+  }
+  if (event.key !== "Tab") return false;
+  const focusable = Array.from($("#modalMask").querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,a[href],[tabindex="0"]'));
+  const first = focusable[0],last = focusable[focusable.length-1];
+  if (!$("#modalMask").contains(document.activeElement)) {
+    event.preventDefault(); (event.shiftKey ? last : first)?.focus(); return true;
+  }
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault(); last?.focus(); return true;
+  }
+  if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault(); first?.focus(); return true;
+  }
+  return false;
+}
+
+function openModal(type,data={}){state.modal={type,data};renderModal();if(type==="accounts"){$('#modalMask [data-action="add-account"]')?.focus({preventScroll:true});return}const input=$("#modalMask input");if(input)input.focus();else if(type.startsWith("account"))$('#modalMask [data-action="close-modal"]')?.focus()}
+function closeModal(confirmed=false){if(["account-edit","account-delete"].includes(state.modal?.type)){returnToAccountManager(state.modal.data.accountId);return}const data=state.modal?.data;state.modal=null;renderModal();if(data?.trigger?.isConnected)data.trigger.focus({preventScroll:true});if(data?.resolve)data.resolve(confirmed)}
+function requestConfirmation(message){return new Promise(resolve=>openModal('confirm',{message,resolve}))}
+function renderModal(){
+  const mask=$("#modalMask");
+  if(!state.modal){mask.classList.remove("show");mask.innerHTML="";return}
+  const {type,data}=state.modal;
+  if(type==="accounts"){renderAccountManager();return}
+  let title="",body="",saveAction="",saveLabel="保存";
+  if(type==="account-edit"){
+    const account=applicationAccounts().find(record=>record.id===data.accountId)||{};
+    title=data.accountId?"编辑申请账户":"添加申请账户";saveAction="save-account";
+    body=`<div class="form-grid account-editor">
+      <label class="label full">学校 / 平台名称<input id="account-label" class="field" value="${esc(account.label||"")}" autocomplete="off"></label>
+      <label class="label full">登录账号<input id="account-username" class="field" type="text" value="${esc(account.username||"")}" placeholder="邮箱、申请 ID 或其他登录账号" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label class="label full">密码<div class="account-input-tools"><input id="account-password" class="field" type="password" value="${esc(account.password||"")}" autocomplete="new-password"><button type="button" class="icon-btn account-eye" data-action="toggle-account-editor-password" aria-label="显示密码" aria-pressed="false">${accountEyeIcon()}</button></div></label>
+      <label class="label full">登录网址（选填）<input id="account-url" class="field" value="${esc(account.url||"")}" placeholder="https://…" autocomplete="off" spellcheck="false"></label>
+      <label class="label full">备注（选填）<textarea id="account-note" class="field" rows="2">${esc(account.note||"")}</textarea></label>
+    </div>`;
+  }
+  if(type==="account-delete"){
+    const account=applicationAccounts().find(record=>record.id===data.accountId);
+    title="删除申请账户";saveAction="confirm-delete-account";saveLabel="删除";
+    body=`<p>删除「${esc(account?.label||"这条账号")}」的登录记录？</p>`;
+  }
+  if(type==="confirm"){
+    title="确认操作";saveAction="confirm-modal";saveLabel="确认";
+    body=`<p>${esc(data.message)}</p>`;
+  }
+  if(type==="rename-program"){
+    title="修改专业名称";saveAction="save-program-name";
+    body=`<label class="label">专业名称<input id="m-program-name" class="field" value="${esc(data.program.name)}"></label>`;
+  }
+  if(type==="note-link"){
+    title="插入链接";saveAction="save-note-link";
+    body=`<label class="label">链接地址<input id="m-note-link" class="field" placeholder="https://…"></label><p class="hint">选中文字时添加链接；未选中文字时插入完整网址。</p>`;
+  }
+  if(type==="country"){
+    const c=data.country||{};
+    title=data.country?"编辑国家/地区":"添加国家/地区"; saveAction="save-country";
+    body=`<div class="form-grid">
+      <label class="label full">国家/地区名称<input id="m-name" class="field" value="${esc(c.name||"")}"></label>
+      <label class="label">代码<input id="m-code" class="field" value="${esc(c.code||"")}" placeholder="两位代码"></label>
+      <label class="label">地区<input id="m-region" class="field" value="${esc(c.region||"")}" placeholder="所在地区"></label>
+      <label class="label full">主题色<input id="m-accent" class="field" type="color" value="${esc(c.accent||"#2563eb")}"></label>
+    </div><p class="hint">国家可以自由增删。删除国家会同时删除其中的学校和专业。</p>`;
+  }
+  if(type==="school"){
+    const s=data.school||{};
+    title=data.school?"编辑学校":"添加学校"; saveAction="save-school";
+    body=`<div class="form-grid">
+      <label class="label full">中文名<input id="m-zh" class="field" value="${esc(s.nameZh||"")}"></label>
+      <label class="label full">英文名<input id="m-en" class="field" value="${esc(s.nameEn||"")}"></label>
+      <label class="label full">官网<input id="m-web" class="field" value="${esc(s.website||"")}" placeholder="https://example.org"></label>
+    </div>`;
+  }
+  if(type==="recommender"){
+    const program=findProgram(data.countryId,data.schoolId,data.programId);
+    const person=programRecommenders(program).find(record=>record.id===data.personId);
+    title=data.personId?"修改推荐人姓名":"添加推荐人";saveAction="save-recommender";
+    body=`<p class="hint">${esc(program?.name)}</p><label class="label">推荐人姓名<input id="m-recommender-name" class="field" autocomplete="off" value="${esc(person?.name||"")}"></label>`;
+  }
+  if(type==="school-link"){
+    const link=findSchool(data.countryId,data.schoolId)?.linkLists?.find(x=>x.id===data.linkId);
+    title=link?"编辑链接":"添加链接";saveAction="save-school-link";
+    body=`<div class="form-grid"><label class="label full">链接备注<input id="m-link-label" class="field" value="${esc(link?.label||'')}" placeholder="例如：申请时间线"></label><label class="label full">网址<input id="m-link-url" class="field" value="${esc(link?.url||'')}" placeholder="https://…" inputmode="url"></label></div>`;
+  }
+  if(type==="program"){
+    title="添加专业"; saveAction="save-program";
+    body=`<div class="form-grid">
+      <label class="label full">专业名称<input id="m-program" class="field" value=""></label>
+    </div>`;
+  }
+  mask.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h3 id="modalTitle">${title}</h3><button class="icon-btn" data-action="close-modal" aria-label="关闭对话框">×</button></div><div class="modal-body">${body}</div><div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="${saveAction}">${saveLabel}</button></div></div>`;
+  mask.classList.add("show");
+}
+function saveCountryModal(){
+  const name=$("#m-name").value.trim(), code=$("#m-code").value.trim().toUpperCase(), region=$("#m-region").value.trim(), accent=$("#m-accent").value||"#2563eb";
+  if(!name||!code||!region){alert("请填写名称、代码和地区。");return}
+  const editing=state.modal.data.country;
+  if(editing){editing.name=name;editing.code=code;editing.region=region;editing.accent=accent}
+  else state.countries.push({id:slug(code)+"-"+uid().slice(-4),name,code,region,accent,schools:[]});
+  closeModal();save();render();toast(editing?"已更新国家":"已添加国家");
+}
+function saveSchoolModal(){
+  const c=findCountry(state.modal.data.countryId), editing=state.modal.data.school;
+  if(!c)return;
+  const nameZh=$("#m-zh").value.trim(), nameEn=$("#m-en").value.trim(), website=$("#m-web").value.trim();
+  if(!nameZh&&!nameEn){alert("请至少填写一个学校名称。");return}
+  if(editing){editing.nameZh=nameZh||nameEn;editing.nameEn=nameEn||nameZh;editing.website=website}
+  else c.schools.push({id:c.id+"-"+slug(nameEn||nameZh)+"-"+uid().slice(-4),nameZh:nameZh||nameEn,nameEn:nameEn||nameZh,website,status:"undetermined",applicationStatus:"undetermined",note:"",noteHtml:"",noteImages:[],programs:[]});
+  closeModal();save();render();toast(editing?"已更新学校":"已添加学校");
+}
+function saveProgramModal(){
+  const s=findSchool(state.modal.data.countryId,state.modal.data.schoolId);
+  if(!s)return;
+  const name=$("#m-program").value.trim();if(!name){toast("请填写专业名称");$("#m-program").focus();return}
+  const p={id:"p-"+uid(),name,status:"undetermined",link:"",openDate:"",deadline:"",duration:"",appFee:"",tuition:"",note:"",noteHtml:"",noteImages:[]};
+  s.programs.push(p);
+  const cid=state.modal.data.countryId;keepProgramContext(cid,s.id);if(state.drawer)state.drawer={...state.drawer,countryId:cid,schoolId:s.id};state.expandedSchoolId=s.id;state.status="";state.query="";
+  closeModal();save();render();toast("已添加专业，点击名称填写详情");
+}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),1800)}
+function exportData(){
+  const blob=new Blob([JSON.stringify({version:3,exportedAt:new Date().toISOString(),countries:state.countries,...accountPayload()},null,2)],{type:"application/json"});
+  const a=document.createElement("a"),d=new Date(),pad=n=>String(n).padStart(2,"0");
+  a.href=URL.createObjectURL(blob);a.download=`留学申请进度_国家分级_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function importData(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      validateData(data);
+      boardFilters=null;checklistFolds.clear();filteredChecklistFolds.clear();openRecommendationSchools.clear();state.drawer=null;state.programDrawer=null;noteHistory.clear();state.countries=data.countries;state.accounts=data.accounts;normalizeData();state.screen="home";state.countryId="";state.status="";state.statusScope="";state.query="";state.expandedProgramIds={};state.expandedSchoolInfoIds={};save();render();toast("已导入备份");
+    }catch(e){alert("导入失败："+e.message)}
+  };
+  r.readAsText(file);
+}
+function noteDataset(source){
+  return {country:source.country,school:source.school,program:source.program,noteKind:source.noteKind};
+}
+function noteTarget(data){
+  const s=findSchool(data.country,data.school);
+  if(!s)return null;
+  if(data.program)return findProgram(data.country,data.school,data.program);
+  if(data.noteKind==="apply")return schoolApplyNote(s,true);
+  return s;
+}
+function findRichNoteEditor(data,trigger=null){
+  const local=trigger?.closest?.(".rich-note-wrap")?.querySelector(".rich-note-editor");
+  if(local)return local;
+  const selector=data.program
+    ? `.rich-note-editor[data-country="${CSS.escape(data.country)}"][data-school="${CSS.escape(data.school)}"][data-program="${CSS.escape(data.program)}"]`
+    : `.rich-note-editor[data-country="${CSS.escape(data.country)}"][data-school="${CSS.escape(data.school)}"][data-note-kind="${data.noteKind==="apply"?"apply":"school"}"]:not([data-program])`;
+  return document.querySelector(selector);
+}
+function updateActiveRichNoteRange(editor){
+  const sel=window.getSelection();
+  if(!editor||!sel||!sel.rangeCount)return;
+  const range=sel.getRangeAt(0);
+  if(editor.contains(range.commonAncestorContainer)||range.commonAncestorContainer===editor){
+    activeRichNoteEditor=editor;
+    activeRichNoteRange=range.cloneRange();
+  }
+}
+function rangeInsideEditor(range,editor){
+  return !!(range&&editor&&(editor.contains(range.commonAncestorContainer)||range.commonAncestorContainer===editor));
+}
+function getRichNoteInsertRange(editor){
+  const sel=window.getSelection();
+  if(sel&&sel.rangeCount&&rangeInsideEditor(sel.getRangeAt(0),editor))return sel.getRangeAt(0).cloneRange();
+  if(activeRichNoteEditor===editor&&rangeInsideEditor(activeRichNoteRange,editor))return activeRichNoteRange.cloneRange();
+  const range=document.createRange();
+  range.selectNodeContents(editor);
+  range.collapse(false);
+  return range;
+}
+function chooseRichNoteImages(data,trigger){
+  const input=document.createElement("input");
+  input.type="file";
+  input.accept="image/png,image/jpeg,image/webp";
+  input.multiple=true;
+  input.addEventListener("change",()=>insertRichNoteImageFiles(data,Array.from(input.files||[]),"picked",trigger));
+  input.click();
+}
+async function insertRichNoteImageFiles(data,files,source="picked",trigger=null){
+  const editor=findRichNoteEditor(data,trigger);
+  if(!editor||editor.contentEditable!=="true"||!files.length)return;
+  const good=files.filter(f=>NOTE_IMAGE_TYPES.has(f.type));
+  if(good.length!==files.length)toast("不支持的文件类型");
+  if(!good.length)return;
+  let added=0;
+  for(const file of good){
+    try{
+      if(file.size>10*1024*1024)toast("图片较大，正在读取");
+      const img=await imageFileToCompressedDataUrl(file);
+      if(!editor.isConnected)throw new Error("编辑区域已关闭，请重新插入");
+      insertRichNoteFigure(editor,img.src,file.name||"截图");
+      added++;
+    }catch(e){
+      alert("添加截图失败："+(e.message||e));
+    }
+  }
+  if(added)toast(source==="paste"?"已粘贴截图":"已插入截图");
+}
+function readFileAsDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>resolve(r.result);
+    r.onerror=()=>reject(new Error("读取图片失败"));
+    r.readAsDataURL(file);
+  });
+}
+function loadImage(src){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>reject(new Error("图片加载失败"));
+    img.src=src;
+  });
+}
+async function imageFileToCompressedDataUrl(file){
+ if(!NOTE_IMAGE_TYPES.has(file.type))throw new Error("不支持的文件类型");
+ if(file.size>20*1024*1024)throw new Error("单张图片请小于 20 MB");
+ return {type:file.type,src:await readFileAsDataURL(file)};
+}
+function deleteNoteImage(data,imageId){
+  const target=noteTarget(data);
+  if(!target||!Array.isArray(target.noteImages))return;
+  target.noteImages=target.noteImages.filter(img=>img.id!==imageId);
+  save();render();toast("已删除截图");
+}
+function createRichNoteFigure(src,name="截图"){
+  const fig=document.createElement("figure");
+  fig.className="rich-note-image";
+  fig.contentEditable="false";
+  fig.dataset.imageId="img-"+uid();
+  fig.dataset.width="100%";fig.style.width="100%";
+  const img=document.createElement("img");
+  img.src=src;
+  img.alt=name;
+  const actions=document.createElement("div");
+  actions.className="rich-note-image-actions";
+  actions.innerHTML=imageTools();
+  const handle=document.createElement("span");
+  handle.className="rich-note-resize";
+  handle.dataset.action="resize-rich-note-image";
+  handle.title="拖动调整图片大小";
+  fig.append(img,actions,handle);
+  return fig;
+}
+function insertRichNoteFigure(editor,src,name){
+  editor.focus();
+  const fig=createRichNoteFigure(src,name);
+  const after=document.createElement("p");
+  after.appendChild(document.createElement("br"));
+  const range=getRichNoteInsertRange(editor);
+  range.deleteContents();
+  range.insertNode(after);
+  range.insertNode(fig);
+  const sel=window.getSelection();
+  const next=document.createRange();
+  next.setStart(after,0);
+  next.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(next);
+  updateActiveRichNoteRange(editor);
+  saveRichNoteFromEditor(editor);
+}
+function richNotePlainText(editor){
+  const clone=editor.cloneNode(true);
+  clone.querySelectorAll(".rich-note-image-actions").forEach(n=>n.remove());
+  clone.querySelectorAll("p,div,h2,h3,h4,li,tr").forEach(n=>n.append("\n"));
+  return clone.textContent.trim();
+}
+function saveRichNoteFromEditor(editor){
+  const target=noteTarget(noteDataset(editor.dataset));
+  if(!target)return;
+  convertRichNoteFontTags(editor);
+  const html=sanitizeNoteHtml(editor.innerHTML);
+  recordNoteHistory(editor,html);
+  target.noteHtml=html;
+  target.note=richNotePlainText(editor);
+  target.noteImages=[];
+  rememberEditedPanel(editor);
+  save();
+}
+function richNoteEditorForAction(trigger){
+  return findRichNoteEditor(noteDataset(trigger.dataset),trigger)||activeRichNoteEditor;
+}
+function restoreRichNoteSelection(editor){
+  editor?.focus();
+  if(!editor)return;
+  const range=rangeInsideEditor(activeRichNoteRange,editor)?activeRichNoteRange:getRichNoteInsertRange(editor);
+  const sel=window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+function convertRichNoteFontTags(editor,forcedSize=""){
+  const fonts=editor.querySelectorAll('font');if(!fonts.length)return;
+  const selection=window.getSelection(),range=selection?.rangeCount?selection.getRangeAt(0):null;
+  const caret=rangeInsideEditor(range,editor)?{start:range.startContainer,startOffset:range.startOffset,end:range.endContainer,endOffset:range.endOffset}:null;
+  const replaced=new Map();
+  fonts.forEach(font=>{
+    const span=document.createElement("span");
+    const color=font.getAttribute("color");
+    const face=font.getAttribute("face");
+    if(color)span.style.color=color;
+    if(face)span.style.fontFamily=face;
+    const size=font.getAttribute('size');
+    if(forcedSize||size)span.style.fontSize=forcedSize||(size==='7'?editor.dataset.typingFontSize:'')||({1:'10px',2:'13px',3:'16px',4:'18px',5:'24px',6:'30px',7:'36px'}[size]||'16px');
+    while(font.firstChild)span.appendChild(font.firstChild);
+    replaced.set(font,span);
+    font.replaceWith(span);
+  });
+  // Moving text out of native <font> nodes must not move the typing caret.
+  if(caret){const start=replaced.get(caret.start)||caret.start,end=replaced.get(caret.end)||caret.end;if(editor.contains(start)&&editor.contains(end)){const restored=document.createRange();restored.setStart(start,Math.min(caret.startOffset,start.nodeType===Node.TEXT_NODE?start.length:start.childNodes.length));restored.setEnd(end,Math.min(caret.endOffset,end.nodeType===Node.TEXT_NODE?end.length:end.childNodes.length));selection.removeAllRanges();selection.addRange(restored)}}
+}
+function applyRichNoteInlineStyle(editor,style){
+  const sel=window.getSelection();
+  if(!sel||!sel.rangeCount)return;
+  const range=sel.getRangeAt(0);
+  if(!rangeInsideEditor(range,editor))return;
+  if(range.collapsed){
+    if(style.fontSize){
+      editor.dataset.typingFontSize=style.fontSize;
+      document.execCommand("fontSize",false,"7");
+      convertRichNoteFontTags(editor,style.fontSize);
+    }
+    if(style.color){
+      document.execCommand("foreColor",false,style.color);
+      convertRichNoteFontTags(editor);
+    }
+    return;
+  }
+  const fragment=range.extractContents();
+  fragment.querySelectorAll?.(".rich-note-image-actions,.rich-note-resize").forEach(n=>n.remove());
+  const textNodes=[];
+  const walker=document.createTreeWalker(fragment,NodeFilter.SHOW_TEXT,{
+    acceptNode(node){
+      if(!node.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+      if(node.parentElement?.closest?.("figure.rich-note-image"))return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  while(walker.nextNode())textNodes.push(walker.currentNode);
+  textNodes.forEach(text=>{
+    const span=document.createElement("span");
+    Object.entries(style).forEach(([key,value])=>{if(value)span.style[key]=value});
+    text.parentNode.insertBefore(span,text);
+    span.appendChild(text);
+  });
+  const first=fragment.firstChild,last=fragment.lastChild;
+  range.insertNode(fragment);
+  if(first&&last){
+    const next=document.createRange();
+    next.setStartBefore(first);
+    next.setEndAfter(last);
+    sel.removeAllRanges();
+    sel.addRange(next);
+  }
+}
+function richNoteCommand(action,value,trigger){
+  const editor=richNoteEditorForAction(trigger);
+  if(!editor||editor.contentEditable!=="true")return;
+  const h=noteHistory.get(noteKey(editor.dataset));if(h)h.last=0;
+  restoreRichNoteSelection(editor);
+  if(action==="bold")document.execCommand("bold",false,null);
+  if(action==="italic")document.execCommand("italic",false,null);
+  if(action==="underline")document.execCommand("underline",false,null);
+  if(action==="fontSize"&&value)applyRichNoteInlineStyle(editor,{fontSize:value});
+  if(action==="color"&&value)applyRichNoteInlineStyle(editor,{color:value});
+  updateActiveRichNoteRange(editor);
+  saveRichNoteFromEditor(editor);
+}
+function selectRichNoteImage(fig){
+  document.querySelectorAll(".rich-note-image.selected").forEach(x=>x.classList.remove("selected"));
+  fig?.classList.add("selected");
+}
+let richNoteResize=null;
+function startRichNoteImageResize(e,handle){
+  const fig=handle.closest(".rich-note-image"),editor=handle.closest(".rich-note-editor");
+  if(!fig||!editor)return;
+  e.preventDefault();
+  selectRichNoteImage(fig);
+  const rect=fig.getBoundingClientRect();
+  const editorRect=editor.getBoundingClientRect();
+  handle.setPointerCapture?.(e.pointerId);
+  richNoteResize={fig,editor,handle,pointerId:e.pointerId,startX:e.clientX,startWidth:rect.width,maxWidth:Math.max(120,editorRect.width-24)};
+  document.body.style.userSelect="none";
+}
+function moveRichNoteImageResize(e){
+  if(!richNoteResize)return;
+  e.preventDefault();
+  const next=Math.max(120,Math.min(richNoteResize.maxWidth,richNoteResize.startWidth+(e.clientX-richNoteResize.startX)));
+  richNoteResize.fig.style.width=next+"px";
+  richNoteResize.fig.dataset.width=Math.round(next)+"px";
+  const img=richNoteResize.fig.querySelector("img");
+  if(img)img.style.width="100%";
+}
+function endRichNoteImageResize(){
+  if(!richNoteResize)return;
+  const active=richNoteResize;
+  try{active.handle?.releasePointerCapture?.(active.pointerId)}catch(e){}
+  saveRichNoteFromEditor(active.editor);
+  richNoteResize=null;
+  document.body.style.userSelect="";
+  toast("已调整图片大小");
+}
+
+let dragSort=null;
+let suppressedSortPointer=null;
+const SORT_LONG_PRESS_MS=350;
+const SORT_ACTIVATION_DISTANCE=9;
+const PROGRAM_MOUSE_SLOP=12;
+const SORT_HYSTERESIS=.62;
+const sortShiftAnimations=new WeakMap();
+function sortDataFromCard(card){
+  return {
+    type:card?.dataset.dragSort||"",
+    country:card?.dataset.country||"",
+    school:card?.dataset.school||"",
+    program:card?.dataset.program||"",link:card?.dataset.linkId||"",account:card?.dataset.accountId||""
+  };
+}
+function sortItemId(data){
+  if(data.type==="country")return data.country;
+  if(data.type==="school")return data.school;
+  if(data.type==="program")return data.program;
+  if(data.type==="link")return data.link;
+  if(data.type==="account")return data.account;
+  return "";
+}
+function sortListFor(data){
+  if(data.type==="country")return state.countries;
+  if(data.type==="school")return findCountry(data.country)?.schools||[];
+  if(data.type==="program")return findSchool(data.country,data.school)?.programs||[];
+  if(data.type==="link")return findSchool(data.country,data.school)?.linkLists||[];
+  if(data.type==="account")return applicationAccounts();
+  return [];
+}
+function canDropSort(target){
+  if(!dragSort||!target||dragSort.type!==target.type)return false;
+  if(dragSort.type==="school")return dragSort.country===target.country;
+  if(dragSort.type==="program"||dragSort.type==="link")return dragSort.country===target.country&&dragSort.school===target.school;
+  return dragSort.type==="country"||dragSort.type==="account";
+}
+function isSortDragBlocked(target){
+  const button=target.closest?.("button");
+  if(button&&!button.matches(".country-open,.school-link,.program-fold-title"))return true;
+  return !!target.closest?.("a,input,select,textarea,label,.rich-note-editor,.rich-note-toolbar,.rich-note-image,.program-card,.country-actions,.row-actions,.inline-tools,.drawer-status,.modal:not(.account-manager),.seg,.status-shell");
+}
+function liveSortCards(active=dragSort){
+  if(!active?.container)return [];
+  return [...active.container.children].filter(el=>el!==active.source&&el.matches?.(`[data-drag-sort="${active.type}"]`)&&canDropSort(sortDataFromCard(el)));
+}
+function liveSortPoint(pointer,active=dragSort){
+  // List-local coordinates work in both the fixed drawer and the scrollable page.
+  const bounds=active.container.getBoundingClientRect();
+  return {
+    x:pointer.clientX-active.offsetX+active.width/2-bounds.left,
+    y:pointer.clientY-active.offsetY+active.height/2-bounds.top+(active.container.scrollTop||0)-(active.containerScrollTop||0)
+  };
+}
+function captureLiveSortSlots(active){
+  const cards=[...active.container.children].filter(el=>el.matches?.(`[data-drag-sort="${active.type}"]`)&&canDropSort(sortDataFromCard(el)));
+  active.currentIndex=cards.indexOf(active.source);
+  // An internally scrolling account list keeps its own bounds fixed as rows move.
+  active.containerScrollTop=active.container.scrollTop||0;
+  const bounds=active.container.getBoundingClientRect();
+  active.slots=cards.map(card=>{
+    const r=card.getBoundingClientRect();
+    return {x:r.left-bounds.left+r.width/2,y:r.top-bounds.top+r.height/2,width:r.width,height:r.height};
+  });
+  return active.currentIndex>=0&&active.slots.length===active.originalOrder.length;
+}
+function desiredLiveSortIndex(point,active){
+  let next=active.currentIndex,best=Infinity;
+  active.slots.forEach((slot,index)=>{
+    const dx=(point.x-slot.x)/Math.max(slot.width,1);
+    const dy=(point.y-slot.y)/Math.max(slot.height,1);
+    const score=dx*dx+dy*dy;
+    if(score<best){best=score;next=index}
+  });
+  if(next===active.currentIndex)return next;
+  const currentSlot=active.slots[active.currentIndex],nextSlot=active.slots[next];
+  const vx=nextSlot.x-currentSlot.x,vy=nextSlot.y-currentSlot.y;
+  const lengthSquared=vx*vx+vy*vy;
+  if(!lengthSquared)return active.currentIndex;
+  const progress=((point.x-currentSlot.x)*vx+(point.y-currentSlot.y)*vy)/lengthSquared;
+  return progress>=SORT_HYSTERESIS?next:active.currentIndex;
+}
+function animateLiveSortShift(before,cards){
+  cards.forEach(card=>{
+    const first=before.get(card),last=card.getBoundingClientRect();
+    if(!first)return;
+    const dx=first.left-last.left,dy=first.top-last.top;
+    if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
+    sortShiftAnimations.get(card)?.cancel?.();
+    const animation=card.animate?.(
+      [{transform:`translate3d(${dx}px,${dy}px,0)`},{transform:"translate3d(0,0,0)"}],
+      {duration:230,easing:"cubic-bezier(.2,.72,.2,1)"}
+    );
+    if(animation){sortShiftAnimations.set(card,animation);animation.onfinish=()=>sortShiftAnimations.delete(card)}
+  });
+}
+function placeLiveSortPlaceholder(pointer){
+  const active=dragSort;
+  if(!active?.dragging||!active.slots?.length)return;
+  const nextIndex=desiredLiveSortIndex(liveSortPoint(pointer,active),active);
+  if(nextIndex===active.currentIndex)return;
+  const cards=liveSortCards(active);
+  const before=new Map(cards.map(card=>[card,card.getBoundingClientRect()]));
+  if(nextIndex>=cards.length)active.container.appendChild(active.placeholder);
+  else cards[nextIndex].before(active.placeholder);
+  active.currentIndex=nextIndex;
+  animateLiveSortShift(before,cards);
+}
+function scrollAtSortEdge(active,pointer){
+  const box=active.scrollBox,page=!box&&(active.type==='program'||active.type==='account');
+  if(!box&&!page)return false;
+  const r=(box||active.container).getBoundingClientRect();
+  const top=page?0:Math.max(0,r.top),bottom=page?window.innerHeight:Math.min(window.innerHeight,r.bottom);
+  const margin=page?0:24;
+  if(bottom<=top||pointer.clientX<r.left-margin||pointer.clientX>r.right+margin)return false;
+  const band=Math.min(52,(bottom-top)/4),edge=pointer.clientY<top+band?-Math.min(1,(top+band-pointer.clientY)/band):pointer.clientY>bottom-band?Math.min(1,(pointer.clientY-bottom+band)/band):0;
+  if(!edge)return false;
+  let step=Math.sign(edge)*Math.ceil(Math.abs(edge)*12);
+  if(page){
+    // Scroll only while more of this list is outside the viewport, never into the next school.
+    const available=edge<0?top-r.top:r.bottom-bottom;if(available<=0)return false;
+    step=Math.sign(step)*Math.min(Math.abs(step),available);
+    const before=window.scrollY;window.scrollBy(0,step);return window.scrollY!==before;
+  }
+  const before=box.scrollTop;box.scrollTop+=step;return box.scrollTop!==before;
+}
+function scheduleLiveSortPlaceholder(e){
+  const active=dragSort;if(!active?.dragging)return;
+  active.pendingPointer={clientX:e.clientX,clientY:e.clientY};
+  if(active.reorderFrame)return;
+  const frame=()=>{
+    if(dragSort!==active)return;
+    active.reorderFrame=0;
+    const pointer=active.pendingPointer;if(!pointer)return;
+    const scrolled=scrollAtSortEdge(active,pointer);placeLiveSortPlaceholder(pointer);
+    if(scrolled)active.reorderFrame=requestAnimationFrame(frame);else active.pendingPointer=null;
+  };
+  active.reorderFrame=requestAnimationFrame(frame);
+}
+function flushLiveSortPlaceholder(active){
+  if(active.reorderFrame){cancelAnimationFrame(active.reorderFrame);active.reorderFrame=0}
+  const pointer=active.pendingPointer;
+  active.pendingPointer=null;
+  if(pointer&&dragSort===active)placeLiveSortPlaceholder(pointer);
+}
+function updateLiveSortCard(e){
+  if(!dragSort?.dragging)return;
+  const dx=e.clientX-dragSort.startX,dy=e.clientY-dragSort.startY;
+  dragSort.source.style.setProperty("transform",`translate3d(${dx}px,${dy}px,0) scale(1.015)`,`important`);
+}
+function beginLiveSort(e){
+  const active=dragSort;
+  if(!active||active.dragging||!active.source.isConnected||active.source.parentElement!==active.container)return false;
+  const rect=active.source.getBoundingClientRect();
+  active.width=rect.width;
+  active.height=rect.height;
+  active.offsetX=active.startX-rect.left;
+  active.offsetY=active.startY-rect.top;
+  if(!captureLiveSortSlots(active))return false;
+  const placeholder=document.createElement("div");
+  placeholder.className=`sort-placeholder sort-placeholder-${active.type}`;
+  placeholder.style.height=`${rect.height}px`;
+  placeholder.style.width=`${rect.width}px`;
+  placeholder.setAttribute("aria-hidden","true");
+  active.origin=document.createComment("sort origin");
+  active.source.before(active.origin,placeholder);
+  active.placeholder=placeholder;
+  active.sourceStyle=active.source.getAttribute("style");
+  active.dragging=true;
+  clearTimeout(active.holdTimer);
+  // Fixed drag previews belong to the viewport, outside scrolling/clipped school cards and drawers.
+  active.floated=active.type==="link"||active.type==="program"||active.type==="account";
+  if(active.floated)document.body.appendChild(active.source);
+  try{active.source.setPointerCapture?.(active.pointerId)}catch(err){}
+  active.source.classList.add("sort-drag-source");
+  active.source.style.left=`${rect.left}px`;
+  active.source.style.top=`${rect.top}px`;
+  active.source.style.width=`${rect.width}px`;
+  active.source.style.height=`${rect.height}px`;
+  document.body.classList.add("sort-dragging");
+  window.getSelection?.()?.removeAllRanges?.();
+  updateLiveSortCard(e);
+  return true;
+}
+function liveSortOrder(active){
+  const draggedId=sortItemId(active);
+  const order=[];
+  [...active.container.children].forEach(el=>{
+    if(el===active.placeholder){order.push(draggedId);return}
+    if(el===active.source)return;
+    if(el.matches?.(`[data-drag-sort="${active.type}"]`)&&canDropSort(sortDataFromCard(el)))order.push(sortItemId(sortDataFromCard(el)));
+  });
+  return order;
+}
+function applyLiveSortOrder(active,order){
+  const original=active.originalOrder,visible=new Set(original);
+  if(visible.size!==original.length||order.length!==original.length||new Set(order).size!==order.length||order.some(id=>!visible.has(id)))return false;
+  if(order.every((id,i)=>id===original[i]))return false;
+  const list=sortListFor(active),slots=[],items=new Map();
+  list.forEach((item,i)=>{if(visible.has(item.id)){slots.push(i);items.set(item.id,item)}});
+  // Validate before writing: the school, full list or visible subset may have changed.
+  if(slots.length!==original.length||slots.some((at,i)=>list[at].id!==original[i]))return false;
+  slots.forEach((at,i)=>{list[at]=items.get(order[i])});return true;
+}
+function finishLiveSort(commit,suppressPending=false){
+  const active=dragSort;if(!active)return;
+  clearTimeout(active.holdTimer);active.observer?.disconnect();
+  if(active.touchMove)document.removeEventListener('touchmove',active.touchMove);
+  if(!active.dragging){dragSort=null;if(suppressPending)suppressedSortPointer=active.pointerId;return}
+  const attached=active.container?.isConnected!==false&&active.source.isConnected!==false&&active.placeholder?.parentElement===active.container;
+  if(commit&&attached)flushLiveSortPlaceholder(active);
+  else if(active.reorderFrame)cancelAnimationFrame(active.reorderFrame);
+  const moved=commit&&attached&&applyLiveSortOrder(active,liveSortOrder(active));
+  // Clear before release: the browser may synchronously send lostpointercapture.
+  dragSort=null;suppressedSortPointer=active.pointerId;
+  try{active.source.releasePointerCapture?.(active.pointerId)}catch(e){}
+  active.source.classList.remove("sort-drag-source");
+  if(active.sourceStyle===null)active.source.removeAttribute("style");else active.source.setAttribute("style",active.sourceStyle);
+  if(moved)active.placeholder.replaceWith(active.source);
+  else if(attached&&active.origin?.parentNode===active.container)active.origin.replaceWith(active.source);
+  else if(active.floated&&active.source.parentElement===document.body)active.source.remove();
+  active.placeholder?.remove();active.origin?.remove();
+  document.body.classList.remove("sort-dragging");
+  if(moved){if(active.type==="link"&&active.source.isConnected)rememberEditedPanel(active.source);save();toast("已调整排序")}
+}
+function moveSortByKeyboard(control,direction){
+  if(dragSort)return;
+  const card=control.closest('.program-fold')||control.closest('.school-link-item')||control.closest('.account-card'),container=card?.parentElement;
+  if(!container)return;
+  const data=sortDataFromCard(card),selector=data.type==='account'?'.account-card':data.type==='link'?'.school-link-item':'.program-fold';
+  const cards=[...container.children].filter(el=>el.matches(selector));
+  const from=cards.indexOf(card),to=from+direction;if(from<0||to<0||to>=cards.length)return;
+  const originalOrder=cards.map(el=>sortItemId(sortDataFromCard(el))),order=[...originalOrder];
+  [order[from],order[to]]=[order[to],order[from]];
+  if(!applyLiveSortOrder({...data,originalOrder},order))return;
+  if(direction<0)cards[to].before(card);else cards[to].after(card);
+  if(data.type==='link'&&card.isConnected)rememberEditedPanel(card);
+  control.focus({preventScroll:true});save();toast('已调整排序');
+}
+
+document.addEventListener("pointerdown",e=>{
+  if(!e.isPrimary){if(e.pointerType==='touch'&&dragSort?.pointerType==='touch')finishLiveSort(false,true);return}
+  if(e.button!==0)return;
+  suppressedSortPointer=null;
+  if(dragSort)return;
+  const card=e.target.closest?.("[data-drag-sort]");
+  if(!card||isSortDragBlocked(e.target))return;
+  const data=sortDataFromCard(card);
+  const container=card.parentElement;if(!container)return;
+  const active=dragSort={...data,source:card,container,pointerId:e.pointerId,pointerType:e.pointerType,startX:e.clientX,startY:e.clientY,dragging:false,scrollBox:data.type==='link'?card.closest('#drawer'):data.type==='account'?card.closest('.account-list'):null};
+  active.originalOrder=[...container.children].filter(el=>el.matches?.(`[data-drag-sort="${data.type}"]`)&&canDropSort(sortDataFromCard(el))).map(el=>sortItemId(sortDataFromCard(el)));
+  if((data.type==='program'||data.type==='link'||data.type==='account')&&active.originalOrder.length<2){dragSort=null;return}
+  if(typeof MutationObserver!=='undefined'){
+    active.observer=new MutationObserver(()=>{
+      const expectedParent=active.floated?document.body:container;
+      if(dragSort===active&&(!container.isConnected||!card.isConnected||card.parentElement!==expectedParent||(active.dragging&&active.placeholder.parentElement!==container)))finishLiveSort(false,true);
+    });
+    active.observer.observe(document.body,{childList:true,subtree:true});
+  }
+  if(data.type==='program'||((data.type==='link'||data.type==='account')&&e.pointerType==='touch')){
+    active.pressScrollX=window.scrollX;active.pressScrollY=window.scrollY;active.pressBoxScroll=active.scrollBox?.scrollTop||0;
+    active.lastPointer={clientX:e.clientX,clientY:e.clientY};
+    active.holdTimer=setTimeout(()=>{
+      if(dragSort===active&&!active.dragging&&(pressHasScrolled(active)||!beginLiveSort(active.lastPointer)))finishLiveSort(false,true);
+    },SORT_LONG_PRESS_MS);
+    if(e.pointerType==='touch'){
+      // A swipe before the hold stays native; block native pan only once the drag starts.
+      active.touchMove=event=>{if(dragSort===active&&active.dragging&&event.cancelable)event.preventDefault()};
+      document.addEventListener('touchmove',active.touchMove,{passive:false});
+    }
+  }
+});
+document.addEventListener("pointermove",e=>{
+  const active=dragSort;if(!active||e.pointerId!==active.pointerId)return;
+  if(e.pointerType==='mouse'&&(e.buttons&1)===0){finishLiveSort(false,true);return}
+  if(!active.dragging){
+    active.lastPointer={clientX:e.clientX,clientY:e.clientY};
+    const dx=e.clientX-active.startX,dy=e.clientY-active.startY;
+    if((active.type==='program'||active.type==='link'||active.type==='account')&&active.pointerType==='touch'){
+      if(Math.hypot(dx,dy)>=SORT_ACTIVATION_DISTANCE)finishLiveSort(false,true);
+      return; // Before a long press, a finger swipe belongs to native scrolling.
+    }
+    if(active.type==='program'){
+      if(Math.abs(dy)<PROGRAM_MOUSE_SLOP){
+        // Sideways drift can turn into a vertical drag. Do not discard the gesture.
+        if(Math.abs(dx)>=PROGRAM_MOUSE_SLOP){clearTimeout(active.holdTimer);active.offAxis=true}
+        return;
+      }
+    }else if(Math.hypot(dx,dy)<SORT_ACTIVATION_DISTANCE)return;
+    if(!beginLiveSort(e)){finishLiveSort(false,true);return}
+  }
+  e.preventDefault();updateLiveSortCard(e);scheduleLiveSortPlaceholder(e);
+},{passive:false});
+document.addEventListener("pointerup",e=>{
+  const active=dragSort;if(!active||e.pointerId!==active.pointerId)return;
+  if(!active.dragging&&active.pointerType!=='touch'&&(active.type==='program'||active.type==='link'||active.type==='account')){
+    // Some quick strokes deliver the first displacement only on release.
+    const dx=e.clientX-active.startX,dy=e.clientY-active.startY;
+    if(active.type==='program'?Math.abs(dy)>=PROGRAM_MOUSE_SLOP:Math.hypot(dx,dy)>=SORT_ACTIVATION_DISTANCE){
+      if(!beginLiveSort(e)){finishLiveSort(false,true);return}
+    }else if(active.offAxis){finishLiveSort(false,true);return}
+  }
+  if(active.dragging){e.preventDefault();active.pendingPointer={clientX:e.clientX,clientY:e.clientY}}
+  finishLiveSort(true);
+});
+document.addEventListener("pointercancel",e=>{
+  if(dragSort&&e.pointerId===dragSort.pointerId)finishLiveSort(false,true);
+});
+document.addEventListener('lostpointercapture',e=>{
+  // Transferring implicit touch capture from the title/handle to its card is expected.
+  if(dragSort?.dragging&&e.pointerId===dragSort.pointerId&&e.target===dragSort.source&&!dragSort.source.hasPointerCapture?.(e.pointerId))finishLiveSort(false,true);
+});
+function pressHasScrolled(active){return window.scrollX!==active.pressScrollX||window.scrollY!==active.pressScrollY||(active.scrollBox?.scrollTop||0)!==active.pressBoxScroll}
+document.addEventListener('scroll',()=>{
+  // Scroll events can arrive a frame late or originate inside the independent school drawer.
+  if(dragSort?.pressScrollY!==undefined&&!dragSort.dragging&&pressHasScrolled(dragSort))finishLiveSort(false,true);
+},true);
+document.addEventListener('contextmenu',e=>{
+  if((dragSort?.type==='program'||dragSort?.type==='link'||dragSort?.type==='account')&&dragSort.source.contains(e.target))e.preventDefault();
+});
+document.addEventListener("keydown",e=>{
+  const control=e.target.closest?.('.program-fold-title')||(e.target.matches?.('.school-link-item[data-drag-sort="link"],.account-card[data-drag-sort="account"]')?e.target:null);
+  if(control&&e.altKey&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();moveSortByKeyboard(control,e.key==='ArrowUp'?-1:1);return}
+  if(e.key==="Escape"&&dragSort){e.preventDefault();e.stopImmediatePropagation();finishLiveSort(false,true)}
+});
+window.addEventListener("blur",()=>{if(dragSort)finishLiveSort(false,true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dragSort)finishLiveSort(false,true)});
+// Ignore only the pointer-generated click from a completed/cancelled sort. The
+// next primary press resets the guard, and keyboard activation has detail zero.
+document.addEventListener('click',e=>{
+  if(suppressedSortPointer!==null&&e.detail!==0&&(e.pointerId==null||e.pointerId===suppressedSortPointer)){
+    suppressedSortPointer=null;e.preventDefault();e.stopImmediatePropagation();
+  }
+},true);
+document.addEventListener("click",async e=>{
+  const act=e.target.closest("[data-action]");
+  const statusBtn=e.target.closest("[data-status]");
+  const modeBtn=e.target.closest("[data-view-mode]");
+  if(statusBtn){state.status=statusBtn.dataset.status;state.statusScope=state.status?statusBtn.dataset.statusScope||"school":"";render();return}
+  if(modeBtn){switchViewMode(modeBtn.dataset.viewMode);return}
+  const noteImage=e.target.closest?.(".rich-note-image");
+  if(noteImage&&!act){selectRichNoteImage(noteImage);return}
+  if(!noteImage&&!e.target.closest?.(".rich-note-toolbar"))selectRichNoteImage(null);
+  const programRow=e.target.closest('.program-fold');
+  if(!act&&programRow&&!e.target.closest('a,button,input,select,textarea,label')){toggleProgramDrawer(programRow.dataset.country,programRow.dataset.school,programRow.dataset.program);return}
+  if(!act)return;
+  const a=act.dataset.action,cid=act.dataset.country,sid=act.dataset.school;
+
+  if(a==="open-accounts"){openApplicationAccounts(act);return}
+  if(a==="cycle-account-highlight"){
+    const card=act.closest(".account-card"),id=card?.dataset.accountId;
+    if(state.modal?.type!=="accounts"||!cycleApplicationAccountHighlight(id))return;
+    const account=applicationAccounts().find(item=>item.id===id),focused=document.activeElement===act;
+    card.classList.toggle("highlighted",!!hi(account.highlight));
+    card.setAttribute("style",highlightVars(account.highlight));
+    act.outerHTML=highlightButton("account","","",id,account.highlight);
+    if(focused)card.querySelector('[data-action="cycle-account-highlight"]')?.focus({preventScroll:true});
+    save();return;
+  }
+  if(a==="add-account"){openApplicationAccountEditor();return}
+  if(a==="edit-account"){openApplicationAccountEditor(act.closest(".account-card")?.dataset.accountId);return}
+  if(a==="save-account"){saveApplicationAccountEditor();return}
+  if(a==="delete-account"){
+    if(state.modal?.type==="accounts")openModal("account-delete",{accountId:act.closest(".account-card")?.dataset.accountId,parent:accountManagerContext()});
+    return;
+  }
+  if(a==="confirm-delete-account"){
+    if(state.modal?.type==="account-delete"){
+      if(removeApplicationAccount(state.modal.data.accountId))save();
+      returnToAccountManager();
+    }
+    return;
+  }
+  if(a==="toggle-account-password"){toggleApplicationPassword(act);return}
+  if(a==="copy-account-field"){await copyApplicationAccountField(act);return}
+  if(a==="toggle-account-editor-password"){
+    const input=$("#account-password");
+    if(input){const show=input.type==="password";input.type=show?"text":"password";updateAccountEye(act,show)}
+    return;
+  }
+  if(a==="toggle-recommendations"){toggleSchoolRecommendations(act);return}
+  if(["add-recommender","rename-recommender","delete-recommender"].includes(a)){await handleRecommenderAction(act);return}
+  if(a==="save-recommender"){saveRecommenderModal();return}
+  if(a==="toggle-all-checklist-countries"){toggleAllChecklistCountries(act);return}
+  if(a==="toggle-checklist-country"){toggleChecklistCountry(cid,act);return}
+  if(a==="open-country"){state.drawer=null;state.programDrawer=null;state.screen="country";state.countryId=cid;state.query="";state.expandedSchoolId="";state.expandedProgramIds={};state.expandedSchoolInfoIds={};render()}
+  if(a==="home"){state.drawer=null;state.programDrawer=null;state.screen="home";state.countryId="";state.query="";state.status="";state.statusScope="";state.expandedSchoolId="";state.expandedProgramIds={};state.expandedSchoolInfoIds={};render()}
+  if(a==="toggle-school-inline"){toggleSchool(cid,sid)}
+  if(["toggle-school-info","toggle-school-apply","toggle-school-links"].includes(a)){
+    const section=a.slice("toggle-school-".length);
+    if(state.drawer?.countryId===cid&&state.drawer?.schoolId===sid&&(state.drawer.section||"info")===section)closeDrawer();else openDrawer(cid,sid,section);return;
+  }
+  if(a==="switch-school-panel"){openDrawer(cid,sid,act.dataset.section);return}
+  if(a==="toggle-program-inline"){toggleProgramDrawer(cid,sid,act.dataset.program);return}
+  if(a==="close-program-drawer"){closeProgramDrawer();return}
+  if(a==="add-school-link"||a==="edit-school-link"){openModal('school-link',{countryId:cid,schoolId:sid,linkId:act.dataset.linkId});return}
+  if(a==="save-school-link"){saveSchoolLink();return}
+  if(a==="cycle-link-highlight"){
+    const link=findSchool(cid,sid)?.linkLists?.find(x=>x.id===act.dataset.linkId);if(!link)return;
+    const next=nextHighlight(link.highlight);if(next)link.highlight=next;else delete link.highlight;
+    const refocus=document.activeElement===act,drawer=$("#drawer"),scroll=drawer.scrollTop;
+    save();renderDrawer();drawer.scrollTop=scroll;
+    if(refocus)drawer.querySelector(`[data-action="cycle-link-highlight"][data-link-id="${link.id}"]`)?.focus({preventScroll:true});
+    toast(next?`已高亮：${hi(next)[1]}`:"已取消高亮");return;
+  }
+  if(a==="delete-school-link"){
+    const s=findSchool(cid,sid),link=s?.linkLists?.find(x=>x.id===act.dataset.linkId);
+    if(link&&await requestConfirmation(`删除链接「${link.label}」？`)){s.linkLists=s.linkLists.filter(x=>x.id!==link.id);save();render();toast('已删除链接')}return;
+  }
+  if(a==="open-school-drawer"){openDrawer(cid,sid)}
+  if(a==="close-drawer"){closeDrawer()}
+  
+  if(a==="add-country")openModal("country");
+  if(a==="edit-country")openModal("country",{country:findCountry(cid)});
+  if(a==="delete-country"){const c=findCountry(cid);if(c&&await requestConfirmation(`删除「${c.name}」以及其中所有学校/专业？`)){state.countries=state.countries.filter(x=>x.id!==cid);if(state.countryId===cid){state.screen="home";state.countryId="";state.expandedSchoolId=""}if(state.drawer?.countryId===cid)state.drawer=null;save();render();toast("已删除国家")}}
+  if(a==="add-school")openModal("school",{countryId:cid});
+  if(a==="edit-school")openModal("school",{countryId:cid,school:findSchool(cid,sid)});
+  if(a==="delete-school"){const c=findCountry(cid),s=findSchool(cid,sid);if(c&&s&&await requestConfirmation(`删除「${s.nameZh}」及其专业？`)){c.schools=c.schools.filter(x=>x.id!==sid);if(state.drawer?.schoolId===sid)state.drawer=null;if(state.expandedSchoolId===sid)state.expandedSchoolId="";if(state.expandedSchoolInfoIds)delete state.expandedSchoolInfoIds[sid];save();render();toast("已删除学校")}}
+  if(a==="add-program")openModal("program",{countryId:cid,schoolId:sid});
+  if(a==="cycle-school-highlight"){
+    const school=findSchool(cid,sid);
+    if(!school)return;
+    const next=nextHighlight(school.highlight);
+    if(next)school.highlight=next;
+    else delete school.highlight;
+    const focused=document.activeElement===act;
+    save();
+    render();
+    if(focused){
+      document.querySelector(`[data-action="cycle-school-highlight"][data-country="${cid}"][data-school="${sid}"]`)?.focus({preventScroll:true});
+    }
+    toast(school.highlight?`已高亮：${hi(school.highlight)[1]}`:"已取消高亮");
+    return;
+  }
+  if(a==="cycle-program-highlight"){const p=findProgram(cid,sid,act.dataset.program);if(p){const next=nextHighlight(p.highlight);if(next)p.highlight=next;else delete p.highlight;save();render();toast(p.highlight?`已高亮：${hi(p.highlight)[1]}`:"已取消高亮")}return}
+  if(a==="rich-note-bold"){e.preventDefault();richNoteCommand("bold","",act);return}
+  if(a==="rich-note-italic"){e.preventDefault();richNoteCommand("italic","",act);return}
+  if(a==="rich-note-underline"){e.preventDefault();richNoteCommand("underline","",act);return}
+  if(a==="rich-note-font-size"){e.preventDefault();richNoteCommand("fontSize",act.dataset.value,act);return}
+  if(a==="rich-note-color"){e.preventDefault();richNoteCommand("color",act.dataset.value,act);return}
+  if(a==="insert-note-image"){chooseRichNoteImages(noteDataset(act.dataset),act)}
+  if(a==="delete-rich-note-image"){const fig=act.closest(".rich-note-image"),editor=act.closest(".rich-note-editor");if(fig&&editor){fig.remove();saveRichNoteFromEditor(editor);toast("已删除截图")}}
+  if(a==="add-school-note-image")chooseRichNoteImages(noteDataset(act.dataset),act);
+  if(a==="add-program-note-image")chooseRichNoteImages(noteDataset(act.dataset),act);
+  if(a==="delete-school-note-image")deleteNoteImage(noteDataset(act.dataset),act.dataset.image);
+  if(a==="delete-program-note-image")deleteNoteImage(noteDataset(act.dataset),act.dataset.image);
+  if(a==="delete-program"){const host=act.closest("[data-program]"),s=findSchool(host.dataset.country,host.dataset.school);if(s&&await requestConfirmation("删除这个专业？")){s.programs=s.programs.filter(p=>p.id!==host.dataset.program);if(state.expandedProgramIds)delete state.expandedProgramIds[host.dataset.program];save();render();toast("已删除专业")}}
+  if(a==="close-modal")closeModal();
+  if(a==="confirm-modal")closeModal(true);
+  if(a==="save-program-name"){const name=$('#m-program-name').value.trim();if(!name){toast('请填写专业名称');return}state.modal.data.program.name=name;closeModal();save();render()}
+  if(a==="save-note-link"){
+    const url=$('#m-note-link').value.trim();if(!/^(https?:\/\/|mailto:)/i.test(url)){toast('请输入 http、https 或邮件链接');return}
+    const {editor,range}=state.modal.data;closeModal();editor.focus();const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+    if(range.collapsed){const link=document.createElement('a');link.href=url;link.textContent=url;range.insertNode(link);range.setStartAfter(link);range.collapse(true)}else document.execCommand('createLink',false,url);
+    editor.querySelectorAll('a').forEach(link=>{link.target='_blank';link.rel='noopener noreferrer'});updateActiveRichNoteRange(editor);saveRichNoteFromEditor(editor);
+  }
+  if(a==="save-country")saveCountryModal();
+  if(a==="save-school")saveSchoolModal();
+  if(a==="save-program")saveProgramModal();
+  if(a==="export")exportData();
+  if(a==="import")$("#importFile").click();
+});
+function changeStatusControl(control){
+ const {country,school,program}=control.dataset,schoolControl="schoolStatus" in control.dataset;
+ const legacyField=control.dataset.field==="status",host=legacyField?control.closest("[data-program]"):control;
+ const cid=host?.dataset.country||country,sid=host?.dataset.school||school,pid=host?.dataset.program||program;
+ const s=findSchool(cid,sid);
+ const changed=schoolControl?setSchoolApplicationStatus(s,control.value):setProgramApplicationStatus(s,findProgram(cid,sid,pid),control.value);
+ if(!changed)return;
+ const selector=schoolControl?"[data-school-status]":legacyField?'[data-field="status"]':"[data-program-status]";
+ const focused=document.activeElement===control;
+ const visibleControls=()=>Array.from(document.querySelectorAll(selector)).filter(el=>!el.closest?.("[hidden]"));
+ const index=focused?visibleControls().indexOf(control):-1;
+ save();render();
+ if(focused){
+   const controls=visibleControls();
+   const same=controls.find(el=>{const d=(legacyField?el.closest("[data-program]"):el)?.dataset;return d?.country===cid&&d.school===sid&&(schoolControl||d.program===pid)});
+   const next=same||controls[Math.max(0,Math.min(index,controls.length-1))]||$("#search");
+   next?.focus({preventScroll:true});
+ }
+}
+function handleField(e){
+ if("refStatus" in e.target.dataset){if(e.type==="change")changeRecommenderStatus(e.target);return}
+ if("schoolStatus" in e.target.dataset||"programStatus" in e.target.dataset||e.target.dataset.field==="status"){
+   if(e.type==="change")changeStatusControl(e.target);
+   return;
+ }
+ const editor=e.target.closest?.('.rich-note-editor[contenteditable="true"]');
+ if(editor){saveRichNoteFromEditor(editor);updateActiveRichNoteRange(editor);return}
+ if(e.target.id==="search"){state.query=e.target.value;render();return}
+ if(e.target.dataset.noteFormat){
+  if(e.type!=="change"||!e.target.value)return;
+  const action=e.target.dataset.noteFormat,ed=richNoteEditorForAction(e.target);restoreRichNoteSelection(ed);
+  if(action==="block"){document.execCommand("formatBlock",false,e.target.value);saveRichNoteFromEditor(ed)}else richNoteCommand(action,e.target.value,e.target);
+  return;
+ }
+ if(e.target.dataset.schoolField){
+  const school=findSchool(e.target.dataset.country,e.target.dataset.school);if(!school)return;
+  school[e.target.dataset.schoolField]=e.target.value;save();
+  if(e.target.dataset.schoolField==="website"){const a=e.target.parentElement.querySelector('a');a.hidden=!school.website;a.href=href(school.website);document.querySelectorAll(`.school-quick-link[data-school="${school.id}"]`).forEach(link=>{link.hidden=!school.website;link.href=href(school.website)})}
+  if(['nameZh','nameEn'].includes(e.target.dataset.schoolField)){
+   const tag=e.target.dataset.schoolField==='nameZh'?'strong':'span';
+   document.querySelectorAll(`[data-school="${school.id}"] .school-name ${tag},[data-school="${school.id}"].school-name ${tag}`).forEach(n=>n.textContent=e.target.value);
+   const heading=$(`#drawer .drawer-title ${tag==='strong'?'strong':'span:last-child'}`);if(heading)heading.textContent=e.target.value;
+   if(state.programDrawer?.schoolId===school.id){const name=$('#programDrawer .program-school-name');if(name){name.textContent=school.nameZh||school.nameEn;rememberEditedPanel(name)}}
+  }
+  rememberEditedPanel(e.target);
+  return;
+ }
+ const field=e.target.dataset.field,host=e.target.closest('[data-program]');if(!field||!host)return;
+ const p=findProgram(host.dataset.country,host.dataset.school,host.dataset.program);if(!p)return;
+ p[field]=e.target.value;save();
+ if(field==="link"){const a=e.target.parentElement.querySelector('a');a.hidden=!p.link;a.href=href(p.link)}
+ if(field==='link')document.querySelectorAll(`.program-quick-link[data-program="${p.id}"]`).forEach(a=>{a.hidden=!p.link;a.href=href(p.link)});
+ rememberEditedPanel(e.target);
+}
+document.addEventListener("input",handleField);
+document.addEventListener("change",handleField);
+document.addEventListener("mousedown",e=>{
+  if(e.target.closest?.(".rich-note-toolbar button"))e.preventDefault();
+});
+document.addEventListener("pointerdown",e=>{
+  const handle=e.target.closest?.('[data-action="resize-rich-note-image"]');
+  if(handle){startRichNoteImageResize(e,handle);return}
+  const fig=e.target.closest?.(".rich-note-image");
+  if(fig)selectRichNoteImage(fig);
+});
+document.addEventListener("pointermove",moveRichNoteImageResize);
+document.addEventListener("pointerup",endRichNoteImageResize);
+document.addEventListener("pointercancel",endRichNoteImageResize);
+document.addEventListener("paste",e=>{
+  const editor=e.target.closest?.('.rich-note-editor[contenteditable="true"]');
+  if(!editor)return;
+  updateActiveRichNoteRange(editor);
+  const items=Array.from(e.clipboardData?.items||[]);
+  const files=items.filter(item=>item.kind==="file").map(item=>item.getAsFile()).filter(Boolean).filter(file=>file.type&&file.type.startsWith("image/"));
+  
+  e.preventDefault();
+  if(files.length){insertRichNoteImageFiles(noteDataset(editor.dataset),files,"paste",editor);return}
+  const html=e.clipboardData.getData('text/html'),text=e.clipboardData.getData('text/plain');
+  // Native insertion splits existing paragraphs around block content such as tables.
+  document.execCommand('insertHTML',false,html?sanitizeNoteHtml(html):noteHtmlFromText(text));
+  updateActiveRichNoteRange(editor);saveRichNoteFromEditor(editor);
+
+});
+document.addEventListener("focusin",e=>{
+  const editor=e.target.closest?.('.rich-note-editor[contenteditable="true"]');
+  if(editor)updateActiveRichNoteRange(editor);
+});
+document.addEventListener("keyup",e=>{
+  const editor=e.target.closest?.('.rich-note-editor[contenteditable="true"]');
+  if(editor)updateActiveRichNoteRange(editor);
+});
+document.addEventListener("mouseup",e=>{
+  const editor=e.target.closest?.('.rich-note-editor[contenteditable="true"]');
+  if(editor)updateActiveRichNoteRange(editor);
+});
+document.addEventListener("selectionchange",()=>{
+  const editor=document.activeElement?.closest?.('.rich-note-editor[contenteditable="true"]');
+  if(editor)updateActiveRichNoteRange(editor);
+});
+$("#importFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)importData(f);e.target.value=""});
+
+
+function toggleSchool(cid,sid){
+ const opening=state.expandedSchoolId!==sid;state.expandedSchoolId=opening?sid:"";
+ if(!opening)state.programDrawer=null;else keepProgramContext(cid,sid);
+ if(state.drawer)state.drawer=opening?{...state.drawer,countryId:cid,schoolId:sid}:null;
+ render();
+}
+function setNoteEditing(editor,editing){
+ const wrap=editor.closest('.rich-note-wrap');editor.contentEditable=String(editing);editor.classList.toggle('reading',!editing);
+ wrap.querySelector('.rich-note-toolbar').hidden=!editing;wrap.querySelector('.note-edit-hint').hidden=!editing;
+ wrap.querySelector('[data-action="toggle-note-edit"]').textContent=editing?'完成编辑':'编辑笔记';
+ if(editing&&!noteHistory.has(noteKey(editor.dataset)))noteHistory.set(noteKey(editor.dataset),{entries:[sanitizeNoteHtml(editor.innerHTML)],index:0,last:0});
+}
+function recordNoteHistory(editor,html){
+ const history=noteHistory.get(noteKey(editor.dataset));if(!history)return;
+ if(history.entries[history.index]===html)return;
+ history.entries.splice(history.index+1);const now=Date.now();
+ if(history.index>0&&now-history.last<650)history.entries[history.index]=html;
+ else{history.entries.push(html);history.index++;if(history.entries.length>40){history.entries.shift();history.index--}}
+ history.last=now;
+}
+function stepNoteHistory(editor,delta){
+ const h=noteHistory.get(noteKey(editor.dataset));if(!h)return;
+ const next=h.index+delta;if(next<0||next>=h.entries.length)return;
+ h.index=next;h.last=0;editor.innerHTML=decorateNoteHtml(h.entries[next]);saveRichNoteFromEditor(editor);editor.focus();
+ const range=document.createRange();range.selectNodeContents(editor);range.collapse(false);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);updateActiveRichNoteRange(editor);
+}
+function imageTools(){return `<button class="rich-note-chip" data-action="view-note-image">放大</button><button class="rich-note-chip image-edit-tool" data-action="size-note-image" data-width="240px">小图</button><button class="rich-note-chip image-edit-tool" data-action="size-note-image" data-width="50%">半宽</button><button class="rich-note-chip image-edit-tool" data-action="size-note-image" data-width="100%">整宽</button><button class="icon-btn image-edit-tool" data-action="delete-rich-note-image" title="删除截图">×</button>`}
+function viewImage(fig){const viewer=$('#imageViewer');viewer.querySelector('img').src=fig.querySelector('img').src;if(!viewer.open)viewer.showModal()}
+function syncFigure(fig){fig.style.width=fig.dataset.width||'100%';fig.querySelector('img').style.width='100%'}
+document.addEventListener('click',e=>{
+ const act=e.target.closest('[data-action]'),a=act?.dataset.action;
+ const handled=['toggle-note-edit','rich-note-list','rich-note-numbered','rich-note-link','rich-note-highlight','rich-note-undo','rich-note-redo','view-note-image','size-note-image','close-image','filter-school-programs','rename-program','retry-save'];
+ if(!handled.includes(a)){
+  const fig=e.target.closest('.rich-note-editor.reading .rich-note-image');if(fig&&!act){e.preventDefault();e.stopImmediatePropagation();viewImage(fig)}return;
+ }
+ e.preventDefault();e.stopImmediatePropagation();
+ if(a==='retry-save'){saveError=false;flushSave();return}
+ if(a==='close-image'){$('#imageViewer').close();return}
+ if(a==='view-note-image'){viewImage(act.closest('figure'));return}
+ if(a==='size-note-image'){const fig=act.closest('figure'),ed=fig.closest('.rich-note-editor');if(ed.contentEditable!=='true')return;fig.dataset.width=act.dataset.width;syncFigure(fig);saveRichNoteFromEditor(ed);return}
+ if(a==='filter-school-programs'){keepProgramContext(act.dataset.country,act.dataset.school);if(state.drawer)state.drawer={...state.drawer,countryId:act.dataset.country,schoolId:act.dataset.school};state.status=act.dataset.nextStatus;state.statusScope='program';state.expandedSchoolId=act.dataset.school;state.query='';render();return}
+ if(a==='rename-program'){
+  const p=findProgram(act.dataset.country,act.dataset.school,act.dataset.program);if(p)openModal('rename-program',{program:p});return;
+ }
+ const editor=richNoteEditorForAction(act);if(!editor)return;
+ if(a==='toggle-note-edit'){const edit=editor.contentEditable!=='true';setNoteEditing(editor,edit);if(edit)editor.focus();return}
+ if(editor.contentEditable!=='true')return;
+ if(a==='rich-note-undo'||a==='rich-note-redo'){stepNoteHistory(editor,a==='rich-note-undo'?-1:1);return}
+ const h=noteHistory.get(noteKey(editor.dataset));if(h)h.last=0;
+ restoreRichNoteSelection(editor);
+ if(a==='rich-note-list')document.execCommand('insertUnorderedList',false,null);
+ if(a==='rich-note-numbered')document.execCommand('insertOrderedList',false,null);
+ if(a==='rich-note-highlight'){
+  const sel=window.getSelection();if(sel.rangeCount&&!sel.isCollapsed){const range=sel.getRangeAt(0),mark=document.createElement('mark');mark.append(range.extractContents());range.insertNode(mark)}
+ }
+ if(a==='rich-note-link'){
+  openModal('note-link',{editor,range:getRichNoteInsertRange(editor).cloneRange()});return;
+ }
+ updateActiveRichNoteRange(editor);saveRichNoteFromEditor(editor);
+},true);
+document.addEventListener('keydown',e=>{
+ if(handleAccountModalKeys(e))return;
+ if(state.modal){if(e.key==='Escape'){e.preventDefault();closeModal()}else if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&e.target.matches('#modalMask input')){e.preventDefault();$('#modalMask .primary')?.click()}return}
+ const ed=e.target.closest?.('.rich-note-editor[contenteditable="true"]');
+ if(ed&&(e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();stepNoteHistory(ed,e.key.toLowerCase()==='y'||e.shiftKey?1:-1)}
+ if(e.key==='Escape'&&!$('#imageViewer').open&&!state.modal&&!ed){if(state.programDrawer&&(e.target.closest('#programDrawer')||!state.drawer))closeProgramDrawer();else if(state.drawer)closeDrawer()}
+});
+
+function validateData(data){
+ if(!data||!Array.isArray(data.countries))throw new Error('备份缺少国家列表');
+ if(data.accounts!==undefined){
+  if(!Array.isArray(data.accounts))throw new Error('申请账户列表格式无效');
+  const accountIds=new Set();
+  for(const account of data.accounts){
+   if(!account||typeof account!=='object'||Array.isArray(account)||
+      ['id','label','username','password','url','note'].some(key=>typeof account[key]!=='string')||
+      !/^[a-zA-Z0-9_-]+$/.test(account.id)||accountIds.has(account.id))throw new Error('申请账户字段或标识无效');
+   if(!account.label.trim()||!account.username.trim()||(account.url!==''&&!linkUrl(account.url)))throw new Error('申请账户名称、用户名或网址无效');
+   if(account.highlight!==undefined&&typeof account.highlight!=='string')throw new Error('申请账户高亮格式无效');
+   accountIds.add(account.id);
+  }
+ }
+ const seen=new Set();
+ const validateApply=note=>{
+  if(!note||typeof note!=='object'||Array.isArray(note))throw new Error('How to apply 数据格式无效');
+  for(const key of ['note','noteHtml'])if(note[key]!==undefined&&typeof note[key]!=='string')throw new Error('How to apply 笔记格式无效');
+  if(note.noteImages!==undefined&&!Array.isArray(note.noteImages))throw new Error('How to apply 图片格式无效');
+ };
+ const check=(obj,kind,ids=seen)=>{if(!obj||typeof obj.id!=='string'||!/^[a-zA-Z0-9_-]+$/.test(obj.id)||ids.has(obj.id))throw new Error(kind+'标识无效或重复');ids.add(obj.id)};
+ const validateRecommenders=list=>{
+  if(!Array.isArray(list))throw new Error('推荐人列表格式无效');
+  const ids=new Set();
+  for(const person of list){
+   check(person,'推荐人',ids);
+   if(typeof person.name!=='string'||!person.name.trim()||typeof person.submitted!=='boolean')throw new Error('推荐人姓名或提交状态无效');
+  }
+ };
+ for(const c of data.countries){check(c,'国家');if(typeof c.name!=='string'||!Array.isArray(c.schools))throw new Error('国家数据不完整');for(const school of c.schools){check(school,'学校');if(typeof school.nameZh!=='string'||typeof school.nameEn!=='string'||!Array.isArray(school.programs))throw new Error('学校数据不完整');if(school.applicationStatus!==undefined&&!isApplicationStatus(school.applicationStatus))throw new Error('学校申请状态无效');if(school.howToApply!==undefined)validateApply(school.howToApply);if(school.linkLists!==undefined){if(!Array.isArray(school.linkLists))throw new Error('Link Lists 数据格式无效');for(const link of school.linkLists){check(link,'链接');if(typeof link.label!=='string'||!link.label.trim()||typeof link.url!=='string'||!linkUrl(link.url))throw new Error('Link Lists 链接格式无效');if(link.highlight!==undefined&&typeof link.highlight!=='string')throw new Error('Link Lists 高亮格式无效')}}for(const p of school.programs){check(p,'专业');if(typeof p.name!=='string')throw new Error('专业名称无效');if(p.recommenders!==undefined)validateRecommenders(p.recommenders)}}}
+}
+let syncInFlight=false;
+async function syncExternalChanges(){
+ if(syncInFlight||!dataReady||_savePending||_saveInFlight||saveError||state.modal||dragSort||richNoteResize)return;
+ const requestedRevision=dataRevision,requestedGeneration=editGeneration;
+ syncInFlight=true;
+ try{
+  const res=await fetch(API,{cache:'no-store',headers:{'If-None-Match':requestedRevision}});if(res.status===304||!res.ok)return;
+  const revision=res.headers.get('ETag');if(!revision||revision===dataRevision)return;
+  const data=await res.json();validateData(data);
+  // A save may have finished while this older read was in flight.
+  if(requestedRevision!==dataRevision||requestedGeneration!==editGeneration||_savePending||_saveInFlight||saveError||state.modal||dragSort||richNoteResize)return;
+  state.countries=data.countries;state.accounts=data.accounts;normalizeData();dataRevision=revision;noteHistory.clear();
+  if(state.screen==='country'&&!findCountry(state.countryId)){state.screen='home';state.countryId=''}
+  render();toast('已同步另一窗口保存的内容');
+ }catch(e){/* Keep the current page and its data if the server cannot be reached. */}
+ finally{syncInFlight=false}
+}
+window.addEventListener('focus',syncExternalChanges);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncExternalChanges()});
+window.trackerDesktop={prepareToClose:async()=>{
+ if(!dataReady)return true;
+ await flushSave();
+ for(let i=0;i<60&&(_savePending||_saveInFlight)&&!saveError;i++){await new Promise(r=>setTimeout(r,100));await flushSave()}
+ return !_savePending&&!_saveInFlight&&!saveError;
+}};
+
+load().then(ok=>{if(ok)render()});
+
+})();
+</script>
+</body>
+</html>
